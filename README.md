@@ -33,3 +33,16 @@ python scripts/download_wtsds.py --verify-only
 ```
 
 README와 라이선스 파일을 제외한 인스턴스 120개에서 각각 `Problem Size: 60`을 확인합니다. 대표 파일 `wt_sds_1.instance`에서는 처리 시간, 중요도, 납기, 셋업 시간 섹션과 각 작업의 `-1` 초기 셋업 행을 확인합니다.
+
+## 파서와 EDD 평가
+
+`src.wtsds.load_instance(path)`는 원본 작업 ID `0`부터 `작업 수 - 1`까지를 배열 인덱스로 그대로 사용합니다. 셋업은 `setup[이전 작업][다음 작업]`이며, 원본의 `-1` 행은 `initial_setup[다음 작업]`에 저장합니다. 원본에 생략된 자기 자신으로의 셋업은 배열에서 0으로 채웁니다. 생성 조건 `Tau`, `R`, `Eta`는 각각 `tau`, `r`, `eta`에 보존합니다.
+
+`src.simulator.evaluate_sequence(instance, sequence)`는 시각 0부터 작업 사이에 대기 없이 순서를 평가합니다. 셋업은 완료 시각에 반영합니다. 총 가중 납기 지연을 목적값으로 사용하며, 초기 셋업을 포함한 총 셋업 시간, makespan, 납기 초과 작업 수도 반환합니다.
+
+저장소 루트에서 다음 명령을 실행하면 납기와 작업 ID 순으로 정렬한 작업별 평가가 `results/wt_sds_1_edd.csv`에 저장됩니다. CSV의 첫 작업은 직전 작업 ID가 `-1`이며, 작업 순번은 1부터 시작합니다.
+
+```sh
+python scripts/evaluate_edd.py data/raw/wtsds/wt_sds_1.instance results/wt_sds_1_edd.csv
+python -m unittest discover -s tests -v
+```
