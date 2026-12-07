@@ -45,44 +45,61 @@ def next_setup_means(instance, candidates, slacks, method):
     return means
 
 
+def validate_weight_id(weight_id):
+    if type(weight_id) is not int or not 0 <= weight_id < len(WEIGHTS):
+        raise ValueError(f"Weight ID must be between 0 and {len(WEIGHTS) - 1}")
+
+
+def job_rates(instance):
+    return [
+        weight / duration if duration else (inf if weight else 0.0)
+        for weight, duration in zip(instance.weights, instance.processing_times)
+    ]
+
+
+def candidate_features(instance, candidates, previous, time, rates):
+    setups = setup_times_from(instance, previous)
+    immediate = [setups[job] for job in candidates]
+    completions = [
+        operation_times(time, setup, instance.processing_times[job])[1]
+        for job, setup in zip(candidates, immediate)
+    ]
+    slacks = [instance.due_dates[job] - end for job, end in zip(candidates, completions)]
+    return immediate, completions, slacks, minmax([rates[job] for job in candidates])
+
+
+def select_candidate(instance, candidates, features, method, weight_id, rho=RHO):
+    """Return the selected index in an ID-ordered list of remaining jobs."""
+    immediate, _, slacks, weight_scores = features
+    a, b, c = WEIGHTS[weight_id]
+    urgency = minmax([-slack for slack in slacks])
+    setup_scores = [1 - value for value in minmax(immediate)]
+    if method != "Static Current" and rho:
+        future = minmax(next_setup_means(instance, candidates, slacks, method))
+        setup_scores = [
+            (1 - rho) * current + rho * (1 - after)
+            for current, after in zip(setup_scores, future)
+        ]
+    scores = [a * u + b * q + c * v for u, q, v in zip(urgency, setup_scores, weight_scores)]
+    # Remaining jobs stay in ID order; max picks the first equal score.
+    return max(range(len(candidates)), key=scores.__getitem__)
+
+
 def static_sequence(instance, method, weight_id, *, rho=RHO):
     """Select jobs using one fixed weight vector for the entire schedule."""
     if method not in METHODS:
         raise ValueError(f"Unknown static rule: {method}")
-    if type(weight_id) is not int or not 0 <= weight_id < len(WEIGHTS):
-        raise ValueError(f"Weight ID must be between 0 and {len(WEIGHTS) - 1}")
+    validate_weight_id(weight_id)
     if not 0 <= rho <= 1:
         raise ValueError("rho must be in [0, 1]")
-    a, b, c = WEIGHTS[weight_id]
-    processing = instance.processing_times
-    rates = [
-        weight / duration if duration else (inf if weight else 0.0)
-        for weight, duration in zip(instance.weights, processing)
-    ]
+    rates = job_rates(instance)
     remaining = list(range(instance.job_count))
     sequence = []
     previous, time = -1, 0
     while len(remaining) > 1:
-        setups = setup_times_from(instance, previous)
-        immediate = [setups[job] for job in remaining]
-        completions = [
-            operation_times(time, setup, processing[job])[1]
-            for job, setup in zip(remaining, immediate)
-        ]
-        slacks = [instance.due_dates[job] - end for job, end in zip(remaining, completions)]
-        urgency = minmax([-slack for slack in slacks])
-        setup_scores = [1 - value for value in minmax(immediate)]
-        weight_scores = minmax([rates[job] for job in remaining])
-        if method != "Static Current" and rho:
-            future = minmax(next_setup_means(instance, remaining, slacks, method))
-            setup_scores = [
-                (1 - rho) * current + rho * (1 - after)
-                for current, after in zip(setup_scores, future)
-            ]
-        scores = [a * u + b * q + c * v for u, q, v in zip(urgency, setup_scores, weight_scores)]
-        # Remaining jobs stay in ID order; max picks the first equal score.
-        choice = max(range(len(remaining)), key=scores.__getitem__)
-        time = completions[choice]
+        features = candidate_features(instance, remaining, previous, time, rates)
+        choice = select_candidate(instance, remaining, features, method, weight_id, rho)
+        time = features[1][choice]
         previous = remaining.pop(choice)
         sequence.append(previous)
     return sequence + remaining

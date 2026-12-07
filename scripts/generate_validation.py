@@ -56,11 +56,11 @@ def generate(rng, instance_id, tau, r, eta):
     )
 
 
-def write_instance(path, instance, seed):
+def write_instance(path, instance, seed, *, seed_label="Validation Seed"):
     lines = [
         f"Problem Instance: {instance.instance_id}", f"Problem Size: {instance.job_count}",
         "Begin Generator Parameters", f"Tau: {instance.tau}", f"R: {instance.r}",
-        f"Eta: {instance.eta}", f"Validation Seed: {seed}", "End Generator Parameters",
+        f"Eta: {instance.eta}", f"{seed_label}: {seed}", "End Generator Parameters",
         "Begin Problem Specification",
     ]
     for section, values in (
