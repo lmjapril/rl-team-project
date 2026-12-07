@@ -20,7 +20,7 @@ STATIC = {"current": ("Static Current", 2), "urgent": ("Static Urgent", 0)}
 
 
 def load_split(split, seen=None):
-    per_condition = {"train": 100, "validation": 20}[split]
+    per_condition = {"train": 100, "validation": 20, "raw": 10}[split]
     folder = ROOT / "data" / split / "wtsds"
     instances = [load_instance(path) for path in sorted(folder.glob("*.instance"))]
     if Counter((item.tau, item.r, item.eta) for item in instances) != dict.fromkeys(

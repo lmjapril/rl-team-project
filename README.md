@@ -1,6 +1,37 @@
 # rl-team-project
 Reinforcement Learning Team Project
 
+## WTSDS 공식 최종 평가
+
+저장소 루트에서 CPU PyTorch가 설치된 Python으로 실행합니다. 기존 결과를 보존하려면 실행마다 새 디렉터리를 지정합니다. 데이터가 없으면 아래의 기존 검증·학습 데이터 생성 명령을 사용합니다. 체크포인트가 없으면 해당 시드·모드의 학습을 실행합니다.
+
+```powershell
+$python = 'C:\Users\lmjap\miniconda3\python.exe'
+foreach ($seed in 42,43,44) {
+    foreach ($mode in 'current','urgent') {
+        $checkpointRun = "results/dqn/cpu_seed${seed}/full_${mode}"
+        if (!(Test-Path $checkpointRun)) {
+            & $python scripts/train_dqn.py --mode $mode --seed $seed --episodes 1200 --output $checkpointRun
+            if ($LASTEXITCODE -ne 0) { throw "Training failed for $seed $mode" }
+        }
+    }
+}
+$run = 'results/final_wtsds/reproduction'
+& $python scripts/evaluate_final_wtsds.py prepare --output $run
+if ($LASTEXITCODE -ne 0) { throw 'Validation preparation failed' }
+& $python scripts/evaluate_final_wtsds.py official --settings "$run/settings.json" --output "$run/official"
+& $python -m unittest discover -s tests -v
+```
+
+`prepare`는 생성 검증 240개에서 ATCS 25개 조합을 비교하고 선택된 DQN 체크포인트의 비용을 다시 계산합니다. 완료된 학습 범위, 체크포인트 경로와 SHA-256, Static 가중치, Random 시드 및 후반부 분석 설정을 `settings.json`에 저장합니다. `official`은 이 설정으로 공식 원본 120개를 평가합니다. 확정된 설정으로 다시 실행하려면 같은 `--settings`와 새로운 `--output`을 지정합니다.
+
+실제 실행 결과는 `results/final_wtsds/20261207_seeds42_43_44/`에 있습니다.
+
+- `atcs_validation/`에는 생성 검증의 조합별 평균과 인스턴스별 비용이 있습니다.
+- `official/A_baselines/`에는 정책별 상세, 전체·조건별 평균, 짝지은 비교가 있습니다. Random Weighted 비교는 인스턴스별 10회 반복 평균을 사용하며 시드 간 표준편차는 모집단 기준입니다. Static Urgent와 All은 ID 0을 공유합니다. Urgent와 Current의 차이에는 검증에서 각각 고른 가중치의 차이도 포함됩니다.
+- `official/B_decision_regret/`에는 공통 후반부 상태에서 첫 작업 선택의 후보 제한 손실과 후보 내 선택 손실이 있습니다.
+- `official/C_tail_repair/`에는 각 정책이 만든 처음 53개를 고정한 재배치 전후 결과와 `perf_counter()` 배치 시간이 있습니다. 시간은 A의 원래 스케줄을 입력으로 받아 정확 재배치에 걸린 경과 시간입니다.
+
 ## 프로젝트 목적
 
 단일 장비에서 순서에 따라 달라지는 셋업 시간을 고려해 작업 순서를 정하고 총 가중 납기 지연을 줄이는 강화학습 프로젝트입니다. 공식 WTSDS 인스턴스는 최종 테스트에 사용합니다.

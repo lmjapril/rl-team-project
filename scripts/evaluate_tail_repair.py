@@ -56,18 +56,25 @@ def evaluate_policy(instance, policy, generate):
         instance, original, TAIL_JOBS
     )
     repair_ms = (process_time_ns() - start) / 1_000_000
+    return repair_row(
+        instance, policy, original, repaired, prefix_cost, before_tail_cost, after_tail_cost,
+        TAIL_JOBS, timing={"generation_cpu_ms": generation_ms, "repair_cpu_ms": repair_ms},
+    )
 
+
+def repair_row(instance, policy, original, repaired, prefix_cost, before_tail_cost,
+               after_tail_cost, tail_jobs, *, timing=None):
     repaired_sequence = job_ids(repaired.jobs)
-    before_tail = job_ids(original.jobs[-TAIL_JOBS:])
-    after_tail = repaired_sequence[-TAIL_JOBS:]
+    before_tail = job_ids(original.jobs[-tail_jobs:])
+    after_tail = repaired_sequence[-tail_jobs:]
     reduction = original.total_weighted_tardiness - repaired.total_weighted_tardiness
-    if (repaired.jobs[:-TAIL_JOBS] != original.jobs[:-TAIL_JOBS]
+    if (repaired.jobs[:-tail_jobs] != original.jobs[:-tail_jobs]
             or sorted(before_tail) != sorted(after_tail)
             or repaired.total_weighted_tardiness != prefix_cost + after_tail_cost
             or reduction < 0 or (reduction == 0 and before_tail != after_tail)):
         raise RuntimeError(f"Invalid tail repair for instance {instance.instance_id}, {policy}")
 
-    last = original.jobs[-TAIL_JOBS - 1]
+    last = original.jobs[-tail_jobs - 1]
     row = {
         "instance_id": instance.instance_id, "tau": instance.tau, "r": instance.r,
         "eta": instance.eta, "policy": policy, "cost_reduction": reduction,
@@ -76,7 +83,7 @@ def evaluate_policy(instance, policy, generate):
         "after_tail_cost": after_tail_cost,
         "before_tail_sequence": " ".join(map(str, before_tail)),
         "after_tail_sequence": " ".join(map(str, after_tail)),
-        "generation_cpu_ms": generation_ms, "repair_cpu_ms": repair_ms,
+        **(timing or {}),
     }
     for stage, result in (("before", original), ("after", repaired)):
         row[f"{stage}_sequence"] = " ".join(map(str, job_ids(result.jobs)))
@@ -86,6 +93,14 @@ def evaluate_policy(instance, policy, generate):
 
 
 def summarize(rows):
+    return {
+        **summarize_costs(rows),
+        "median_generation_cpu_ms": median(row["generation_cpu_ms"] for row in rows),
+        "median_repair_cpu_ms": median(row["repair_cpu_ms"] for row in rows),
+    }
+
+
+def summarize_costs(rows):
     reductions = [row["cost_reduction"] for row in rows]
     return {
         "mean_before_cost": mean(row["before_total_weighted_tardiness"] for row in rows),
@@ -94,8 +109,6 @@ def summarize(rows):
         "improved": sum(value > 0 for value in reductions),
         "tied": reductions.count(0),
         "worsened": sum(value < 0 for value in reductions),
-        "median_generation_cpu_ms": median(row["generation_cpu_ms"] for row in rows),
-        "median_repair_cpu_ms": median(row["repair_cpu_ms"] for row in rows),
     }
 
 
