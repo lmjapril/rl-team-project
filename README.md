@@ -46,3 +46,18 @@ README와 라이선스 파일을 제외한 인스턴스 120개에서 각각 `Pro
 python scripts/evaluate_edd.py data/raw/wtsds/wt_sds_1.instance results/wt_sds_1_edd.csv
 python -m unittest discover -s tests -v
 ```
+
+## 비교군 평가
+
+- EDD는 납기가 가장 빠른 작업부터 선택합니다.
+- SPT는 처리 시간이 가장 짧은 작업부터 선택합니다.
+- Minimum Setup은 첫 작업에 초기 셋업을, 이후에는 직전 작업에서 후보로의 셋업을 사용해 가장 짧은 후보를 선택합니다.
+- ATCS는 중요도 대비 처리 시간에 납기 여유 및 셋업 시간의 지수 페널티를 적용해 점수가 가장 높은 후보를 선택합니다. 매 선택에서 남은 후보의 평균 처리 시간과 현재 작업 상태에서 후보로의 평균 셋업 시간을 사용합니다. 평균 셋업 시간이 0이면 셋업 항은 1입니다.
+
+동률은 작업 ID 오름차순으로 결정합니다. ATCS의 기본값 `k1=2.0`, `k2=2.0`은 실행 확인용이며 검증 세트에서 튜닝한 값이 아닙니다. 두 값은 각각 `--k1`, `--k2`로 지정할 수 있으며 양의 유한한 값이어야 합니다. 처리 시간이 0인 양의 중요도 작업은 ATCS에서 처리 시간이 양수인 작업보다 우선하고, 중요도가 0인 작업도 순서에 포함됩니다.
+
+저장소 루트에서 다음 명령을 실행하면 네 방법의 공통 평가 지표와 ATCS 파라미터가 `results/wt_sds_1_baselines.csv`에 저장됩니다. 대표 인스턴스의 결과는 실행 확인용입니다.
+
+```sh
+python scripts/evaluate_baselines.py data/raw/wtsds/wt_sds_1.instance results/wt_sds_1_baselines.csv
+```

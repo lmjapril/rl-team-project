@@ -27,6 +27,17 @@ class ScheduleEvaluation:
     tardy_job_count: int
 
 
+def setup_times_from(instance, previous_job):
+    """Return setup times indexed by the next job ID."""
+    return instance.initial_setup if previous_job == -1 else instance.setup[previous_job]
+
+
+def operation_times(previous_completion, setup_time, processing_time):
+    """Return processing start and completion after applying the setup."""
+    start = previous_completion + setup_time
+    return start, start + processing_time
+
+
 def evaluate_sequence(instance, sequence):
     """Apply each setup and process the next job as soon as the setup ends."""
     sequence = tuple(sequence)
@@ -41,12 +52,11 @@ def evaluate_sequence(instance, sequence):
     completion_time = 0
     previous = -1
     for position, job in enumerate(sequence, start=1):
-        setup = instance.initial_setup[job] if previous == -1 else instance.setup[previous][job]
+        setup = setup_times_from(instance, previous)[job]
         processing_time = instance.processing_times[job]
         weight = instance.weights[job]
         due_date = instance.due_dates[job]
-        start_time = completion_time + setup
-        completion_time = start_time + processing_time
+        start_time, completion_time = operation_times(completion_time, setup, processing_time)
         tardiness = max(0, completion_time - due_date)
         jobs.append(JobEvaluation(
             position=position,

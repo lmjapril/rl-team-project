@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from src.dispatch_rules import edd
 from src.simulator import JobEvaluation, evaluate_sequence
 from src.wtsds import load_instance
 
@@ -24,7 +25,7 @@ def main():
         ):
             raise ValueError("CSV output must be different from the instance file")
         instance = load_instance(args.instance)
-        sequence = sorted(range(instance.job_count), key=lambda job: (instance.due_dates[job], job))
+        sequence = edd(instance)
         result = evaluate_sequence(instance, sequence)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("w", newline="", encoding="utf-8") as output:
