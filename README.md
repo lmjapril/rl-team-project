@@ -5,6 +5,27 @@ Reinforcement Learning Team Project
 
 단일 장비에서 순서에 따라 달라지는 셋업 시간을 고려해 작업 순서를 정하고 총 가중 납기 지연을 줄이는 강화학습 프로젝트입니다. 공식 WTSDS 인스턴스는 최종 테스트에 사용합니다.
 
+## WTSDS 작업 선택 손실 분석
+
+저장소 루트에서 아래 PowerShell 명령을 실행합니다. 생성 검증 240개를 인스턴스 ID로 정렬하고, 샘플 시드 42로 Tau/R/Eta 12개 조건에서 각각 2개씩 뽑습니다. Static Current 가중치 ID 2로 53개 작업을 처리한 뒤, 남은 7개 작업의 같은 상태와 관측을 두 모드에 사용합니다. 기본 체크포인트는 시드 42의 Current 400에피소드와 Urgent 600에피소드이며 CPU에서 탐색 없이 평가합니다.
+
+```powershell
+& 'C:/Users/lmjap/miniconda3/python.exe' scripts/analyze_decision_regret.py
+& 'C:/Users/lmjap/miniconda3/python.exe' -m unittest discover -s tests -v
+```
+
+잔여 비용은 현재 시각과 직전 작업에서 이어지는 잔여 작업의 가중 납기 지연 합입니다. 최대 7개까지 모든 순열을 열거하며, 아래의 세 비용 모두 첫 작업 다음에는 최적 잔여 순서를 허용합니다. 동률인 최적 첫 작업은 모두 포함률에 반영하고, 출력하는 대표 순서는 작업 ID 사전순으로 정합니다.
+
+| 비용 | 허용하는 첫 작업 |
+| --- | --- |
+| `C_all` | 남은 모든 작업 |
+| `C_menu` | 해당 모드에서 가중치 ID 0~4가 같은 상태에 추천한 고유 작업 |
+| `C_chosen` | DQN이 선택한 가중치 ID가 추천한 작업 |
+
+후보 제한 손실은 `C_menu - C_all`, 후보 내 선택 손실은 `C_chosen - C_menu`, 첫 작업 선택의 총손실은 `C_chosen - C_all`입니다.
+
+`results/decision_regret/details.csv`에 인스턴스·모드별 공통 상태, 추천 작업, DQN 선택과 비용을 기록합니다. `paired.csv`는 인스턴스별 최적 첫 작업 포함 여부와 후보 제한 손실 차이(Urgent − Current)를 담습니다. `summary.json`에는 샘플 시드와 인스턴스 ID, 체크포인트, 손실 평균·중앙값·0 비율, 고유 추천 작업 수 분포가 있습니다. 지표의 적용 범위는 생성 검증 세트에서 Static Current가 만든 공통 후반부 상태입니다.
+
 ## 폴더 구조
 
 | 경로 | 용도 |
