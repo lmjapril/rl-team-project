@@ -12,6 +12,8 @@ Reinforcement Learning Team Project
 | `src/` | 데이터 파서, 스케줄 평가 함수, 비교 알고리즘, 강화학습 환경 구현 |
 | `scripts/` | 데이터 다운로드 및 실험 실행 스크립트 |
 | `data/raw/wtsds/` | 압축을 푼 공식 WTSDS 원본 |
+| `data/validation/wtsds/` | 생성한 검증 인스턴스 240개 |
+| `data/train/wtsds/` | 생성한 학습 인스턴스 1,200개 |
 | `results/` | 생성된 실험 결과 |
 
 ## WTSDS 다운로드와 검증
@@ -82,3 +84,54 @@ python -m unittest discover -s tests -v
 ```
 
 검증 문제는 `data/validation/wtsds/`에 저장됩니다. 인스턴스별 지표는 `results/wtsds_static_validation.csv`, 동일 가중치별 평균과 Urgent의 All 대비 승·무·패는 `results/wtsds_static_validation_summary.csv`, 방법별 검증 설정 선택 결과는 `results/wtsds_static_validation_selected.csv`에 기록됩니다. `Urgent - All`이 음수이면 Urgent의 검증 비용이 더 낮습니다.
+
+Static Current는 ID 2에서, Static Urgent는 ID 0에서 검증 평균 비용이 가장 낮았습니다. 같은 ID끼리 비교하면 다섯 조합에서 모두 Current의 평균 비용이 더 낮았습니다. 두 방식 모두 후속 DQN 비교에 사용합니다.
+
+## WTSDS 학습 세트
+
+공식 원본과 기존 검증 세트를 준비한 뒤 저장소 루트에서 실행합니다. 학습 세트의 기본 시드는 `20261208`이며 `--seed`로 바꿀 수 있습니다. 검증 세트의 기본 시드는 `20261207`입니다.
+
+```sh
+python scripts/generate_training.py --seed 20261208
+python scripts/generate_training.py --verify-only
+```
+
+학습 세트는 검증 세트와 같은 생성 함수를 사용해 12개 조건별로 작업 60개짜리 문제를 100개씩 생성합니다. 제작자가 공개한 절차를 기반으로 한 프로젝트의 생성 데이터이며 Java 생성기의 난수열과 정수 구간 끝점 처리의 일치는 미확인입니다. 출력은 Git에서 제외되는 `data/train/wtsds/`에 저장됩니다. 생성 및 검증 명령은 공통 파서로 파일을 읽어 조건별 개수와 작업 수를 확인하고, 처리 시간·중요도·납기 벡터와 초기·작업 간 셋업을 기준으로 학습 내부 및 검증·공식 원본과의 중복을 확인합니다.
+
+## WTSDS 강화학습 환경
+
+```python
+from src.scheduling_env import SchedulingEnv
+from src.simulator import evaluate_sequence
+from src.wtsds import load_instance
+
+instance = load_instance("data/train/wtsds/train_0001.instance")
+env = SchedulingEnv("current", K=1)
+observation = env.reset(instance)
+done = False
+while not done:
+    observation, reward, done, info = env.step(2)
+
+summary = evaluate_sequence(instance, env.sequence)
+```
+
+`current`와 `urgent`는 각각 Static Current와 Static Urgent의 점수식을 사용합니다. Urgent는 `rho=0.5`와 후속 셋업 대상 최대 3개를 유지합니다. 행동은 `src.static_rules.WEIGHTS`에 대응하는 정수 ID 0~4입니다. 스텝마다 남은 작업 하나를 선택하고 셋업과 처리 시간을 반영합니다. `info`는 `job_id`, `completion_time`, `weighted_tardiness`를 담고, `env.sequence`는 지금까지의 작업 ID를 튜플로 제공합니다. 초기화 전이나 종료 후의 스텝은 `RuntimeError`, 진행 중 잘못된 행동 ID는 `ValueError`를 발생시킵니다.
+
+두 모드의 관측은 다음 순서의 8개 실수 튜플입니다. 후보는 남은 작업 전체이며 납기 여유는 납기에서 해당 후보의 예상 완료 시각을 뺀 값입니다.
+
+1. 현재 시각 / 초기 총 처리 시간
+2. 남은 작업 수 / 초기 작업 수
+3. 납기 여유가 음수인 후보의 비율
+4. 최소 납기 여유 / 초기 총 처리 시간
+5. 중앙값 납기 여유 / 초기 총 처리 시간
+6. 후보로의 평균 즉시 셋업 시간 / 초기 평균 처리 시간
+7. 후보로의 최소 즉시 셋업 시간 / 초기 평균 처리 시간
+8. 현재 후보 사이에서 중요도/처리 시간 비율을 min-max 정규화한 점수의 평균
+
+초기 총 처리 시간 또는 초기 평균 처리 시간이 0이면 해당 분모를 1로 둡니다. 처리 시간이 0인 작업의 중요도 비율은 고정 규칙과 같은 방식으로 정규화하며, 모든 비율이 같으면 점수는 모두 0입니다. 종료 관측은 첫 항목에 정규화된 최종 완료 시각을 담고 나머지 일곱 항목은 0입니다.
+
+보상은 `-weighted_tardiness / K`입니다. `K`는 환경을 만들 때 지정하는 유한한 양수로 모든 에피소드와 스텝에 공통으로 적용됩니다. 실행 확인은 `K=1`을 사용하고, 향후 학습의 공통 `K`는 학습 데이터만 사용해 정합니다.
+
+```sh
+python -m unittest discover -s tests -v
+```
