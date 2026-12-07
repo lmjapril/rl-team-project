@@ -49,7 +49,7 @@ def reward_scale(training):
     ))
 
 
-def rollout(instance, mode, K, choose):
+def rollout_sequence(instance, mode, K, choose):
     env = SchedulingEnv(mode, K=K)
     observation = env.reset(instance)
     done = False
@@ -59,10 +59,15 @@ def rollout(instance, mode, K, choose):
         observation, reward, done, _ = env.step(action)
         actions.append(action)
         rewards.append(reward)
-    result = evaluate_sequence(instance, env.sequence)
+    return tuple(actions), env.sequence, rewards
+
+
+def rollout(instance, mode, K, choose):
+    actions, sequence, rewards = rollout_sequence(instance, mode, K, choose)
+    result = evaluate_sequence(instance, sequence)
     if not isclose(fsum(rewards), -result.total_weighted_tardiness / K, abs_tol=1e-12):
         raise RuntimeError("Environment rewards disagree with the common evaluator")
-    return tuple(actions), result
+    return actions, result
 
 
 def result_row(item, mode, policy, seed, repetition, result):
