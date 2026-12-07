@@ -61,3 +61,24 @@ python -m unittest discover -s tests -v
 ```sh
 python scripts/evaluate_baselines.py data/raw/wtsds/wt_sds_1.instance results/wt_sds_1_baselines.csv
 ```
+
+## 고정 가중치 규칙과 검증 세트
+
+세 규칙은 남은 후보끼리 납기 여유의 반대값, 즉시 셋업 비용, 중요도/처리 시간 비율을 min-max 정규화합니다. Static Current는 즉시 셋업을 사용합니다. Static All은 다음 셋업을 모든 다른 후보에 대해, Static Urgent는 현재 납기 여유 순으로 가장 긴급한 다른 후보 최대 3개에 대해 평균 냅니다. All과 Urgent는 정규화한 즉시·후속 셋업 선호도를 각각 0.5로 섞습니다. 동률은 작업 ID로 결정하고, 특징값이 모두 같으면 해당 특징은 모든 후보에 같은 점수를 줍니다.
+
+공식 원본 120개에서 처리 시간 범위는 50~150입니다. 파서가 허용하는 처리 시간 0의 경우, 중요도도 0이면 비율을 0으로 처리합니다. 중요도가 양수이면 무한대 비율로 취급해 해당 후보의 정규화 점수를 1, 유한한 비율의 점수를 0으로 둡니다. 모든 후보의 비율이 동일하면 공통 점수를 적용합니다.
+
+**생성 근거.** 제작자의 2009년 논문 3절에 따라 처리 시간은 50~150, 중요도는 0~10, 셋업은 0~`2 × 100 × Eta`에서 균등 추출합니다. 목표 납기 중심값을 `D = (1 - Tau) × C_max`로 두고, 확률 `Tau`로 `[D × (1 - R), D]`에서, 나머지는 `[D, D + (C_max - D) × R]`에서 납기를 균등 추출합니다. 목표 makespan은 원본 헤더에 맞춰 `60 × (100 + 0.3 × 100 × Eta)`를 사용합니다. 원본 헤더에서 두 셋업 수준의 `C_max`는 6450과 7350입니다. [공식 배포 페이지](https://www.cicirello.org/datasets/wtsds/) · [제작자 논문](https://www.cicirello.org/publications/ApplicationsOfSoftComputing.pdf#page=4)
+
+**프로젝트 설정.** Python 표준 라이브러리 난수 생성기에 시드 `20261207`을 사용합니다. 납기는 각 범위에 포함되는 정수에서 균등 추출하고, 초기 셋업과 작업 간 셋업은 같은 범위에서 별도로 뽑습니다. Java 생성기의 난수열과 끝점 처리 일치 여부는 미확인입니다. `Tau={0.3,0.6,0.9}`, `R={0.25,0.75}`, `Eta={0.25,0.75}`의 12개 조합마다 작업 60개짜리 문제를 20개씩 생성합니다. 작업 벡터, 초기 셋업, 작업 간 셋업을 비교해 검증 세트 내부와 공식 원본 간 중복을 검사합니다.
+
+저장소 루트에서 실행합니다. 단일 인스턴스 모드는 가중치 ID 0으로 실행만 확인합니다. 검증 세트 평가에서는 다섯 가중치를 모두 사용하며, 방법별 평균 비용이 같은 경우 작은 ID를 선택합니다.
+
+```sh
+python scripts/generate_validation.py --seed 20261207
+python scripts/evaluate_static.py data/validation/wtsds results/wtsds_static_validation.csv
+python scripts/evaluate_static.py data/raw/wtsds/wt_sds_1.instance results/wt_sds_1_static.csv
+python -m unittest discover -s tests -v
+```
+
+검증 문제는 `data/validation/wtsds/`에 저장됩니다. 인스턴스별 지표는 `results/wtsds_static_validation.csv`, 동일 가중치별 평균과 Urgent의 All 대비 승·무·패는 `results/wtsds_static_validation_summary.csv`, 방법별 검증 설정 선택 결과는 `results/wtsds_static_validation_selected.csv`에 기록됩니다. `Urgent - All`이 음수이면 Urgent의 검증 비용이 더 낮습니다.

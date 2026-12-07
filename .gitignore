@@ -226,5 +226,6 @@ __marimo__/
 *.zip
 /data/raw/wtsds/*
 !/data/raw/wtsds/.gitkeep
+/data/validation/wtsds/
 /results/*
 !/results/.gitkeep
