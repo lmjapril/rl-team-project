@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# WTSDS downloads and generated experiment results
+*.zip
+/data/raw/wtsds/*
+!/data/raw/wtsds/.gitkeep
+/results/*
+!/results/.gitkeep
