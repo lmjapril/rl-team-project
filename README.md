@@ -26,6 +26,24 @@ Reinforcement Learning Team Project
 
 `results/decision_regret/details.csv`에 인스턴스·모드별 공통 상태, 추천 작업, DQN 선택과 비용을 기록합니다. `paired.csv`는 인스턴스별 최적 첫 작업 포함 여부와 후보 제한 손실 차이(Urgent − Current)를 담습니다. `summary.json`에는 샘플 시드와 인스턴스 ID, 체크포인트, 손실 평균·중앙값·0 비율, 고유 추천 작업 수 분포가 있습니다. 지표의 적용 범위는 생성 검증 세트에서 Static Current가 만든 공통 후반부 상태입니다.
 
+## WTSDS 마지막 7개 작업 정확 재배치
+
+Static Current(가중치 ID 2)와 DQN Current(시드 42, 400에피소드, CPU에서 탐색 없이 실행)가 각자 생성한 처음 53개 작업을 고정합니다. 53번째 작업의 완료 시각과 작업 ID에서 시작해 마지막 7개의 최적 순서를 찾습니다. 비용이 같으면 기존 순서를 유지합니다. 비용 감소량은 이 재배치로 만회한 전체 스케줄 비용입니다.
+
+저장소 루트에서 아래 PowerShell 명령을 실행합니다. 예비 실행은 작업 선택 손실 분석에 저장된 샘플 시드 42의 인스턴스 ID를 재사용합니다. `--validation`과 `--checkpoint`로 입력 경로를 지정할 수 있습니다.
+
+```powershell
+$tailPython = 'C:/Users/lmjap/miniconda3/python.exe'
+$tailIds = (Get-Content results/decision_regret/summary.json -Raw | ConvertFrom-Json).selected_instance_ids
+& $tailPython scripts/evaluate_tail_repair.py --output results/exact_tail_repair/sample_seed42 --instance-ids $tailIds
+& $tailPython scripts/evaluate_tail_repair.py --output results/exact_tail_repair/full_validation
+& $tailPython -m unittest discover -s tests -v
+```
+
+각 결과 디렉터리의 `details.csv`는 인스턴스·정책별 원래 순서와 재배치 결과를 담습니다. `paired.csv`는 각 인스턴스의 재배치 전후 DQN − Static 비용 격차와 변화량(후 − 전)을 담습니다. `summary.json`에는 정책별 평균 비용, 개선·동률·악화 건수, CPU 시간 중앙값 및 평균 격차가 있습니다.
+
+시간은 인스턴스별 프로세스 CPU 밀리초입니다. 원래 순서 생성 시간에는 DQN 환경 스텝과 추론을 포함합니다. 추가 재배치 시간은 앞부분 상태와 비용 추출, 정확 풀이, 개선 시 전체 순서 연결 및 공통 평가를 포함합니다. 동률이면 기존 평가를 재사용합니다. 모델 로딩, 원래 순서의 공통 평가, 재배치 검증, 집계, 파일 입출력은 측정 범위에서 제외합니다. 이번 Windows 실행에서 관측한 CPU 시간 단위는 15.625ms입니다.
+
 ## 폴더 구조
 
 | 경로 | 용도 |
