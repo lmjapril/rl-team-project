@@ -71,7 +71,7 @@ def result_row(item, mode, policy, seed, repetition, result):
     return {
         "instance_id": item.instance_id, "tau": item.tau, "r": item.r, "eta": item.eta,
         "mode": mode, "policy": policy, "seed": seed, "repetition": repetition,
-        **metrics,
+        **metrics, "job_sequence": " ".join(str(job.job_id) for job in result.jobs),
     }
 
 

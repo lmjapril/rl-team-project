@@ -1,6 +1,7 @@
 """CPU DQN for selecting WTSDS weight IDs."""
 
 from dataclasses import dataclass
+from math import isfinite
 from random import Random
 
 import torch
@@ -58,6 +59,7 @@ class Agent:
         self.sampling = Random(seed + 1)
         self.steps = 0
         self.updates = 0
+        self.max_loss = None
 
     @property
     def epsilon(self):
@@ -91,8 +93,13 @@ class Agent:
             torch.tensor(next_states, dtype=torch.float32, device="cpu"),
             torch.tensor(terminals, device="cpu"), config.gamma,
         )
+        loss = self.loss(predicted, expected)
+        loss_value = loss.item()
+        if not isfinite(loss_value):
+            raise RuntimeError(f"Non-finite DQN loss at training step {self.steps}: {loss_value}")
+        self.max_loss = loss_value if self.max_loss is None else max(self.max_loss, loss_value)
         self.optimizer.zero_grad()
-        self.loss(predicted, expected).backward()
+        loss.backward()
         self.optimizer.step()
         self.updates += 1
         if self.steps % config.target_update_steps == 0:

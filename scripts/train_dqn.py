@@ -65,6 +65,7 @@ def train(args, output, torch, dqn):
                 checkpoint = {
                     **metadata, "episodes": episode, "steps": agent.steps,
                     "updates": agent.updates, "validation_mean_cost": cost,
+                    "max_loss": agent.max_loss,
                     "parameters_changed": any(
                         not torch.equal(old, new)
                         for old, new in zip(initial, agent.online.parameters())

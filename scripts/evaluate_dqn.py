@@ -2,6 +2,7 @@
 
 import argparse
 from collections import defaultdict
+import csv
 from fractions import Fraction
 from functools import partial
 import json
@@ -67,27 +68,64 @@ def summarize(costs):
     return means, comparisons
 
 
+def read_baselines(path, instances, seeds):
+    """Read matching baseline rows from a prior evaluation on this split."""
+    conditions = {
+        str(item.instance_id): (str(item.tau), str(item.r), str(item.eta))
+        for item in instances
+    }
+    settings = [("static", "", "1")]
+    settings.extend(("random_weighted", str(seed), str(i)) for i, seed in enumerate(seeds, 1))
+    expected = {
+        (mode, instance_id, policy, seed, repetition)
+        for mode in MODES
+        for instance_id in conditions
+        for policy, seed, repetition in settings
+    }
+    by_instance = defaultdict(list)
+    with path.open(newline="", encoding="utf-8") as stream:
+        for row in csv.DictReader(stream):
+            if row["policy"] == "dqn":
+                continue
+            mode, instance_id = row["mode"], row["instance_id"]
+            key = (mode, instance_id, row["policy"], row["seed"], row["repetition"])
+            if key not in expected or conditions[instance_id] != (row["tau"], row["r"], row["eta"]):
+                raise ValueError(f"{path}: unexpected baseline row {key}")
+            expected.remove(key)
+            row.setdefault("job_sequence", "")
+            by_instance[mode, instance_id].append(row)
+    if expected:
+        raise ValueError(f"{path}: missing {len(expected)} baseline rows")
+    return by_instance
+
+
 def evaluate(args, policies):
     instances = load_split("validation")
     rows = []
     costs = defaultdict(lambda: defaultdict(list))
     seeds = [args.random_seed + index for index in range(args.random_repeats)]
+    cached = read_baselines(args.baseline_details, instances, seeds) if args.baseline_details else None
 
-    def record(item, mode, policy, seed, repetition, result):
-        rows.append(result_row(item, mode, policy, seed, repetition, result))
-        costs[f"{policy}_{mode}"][item.instance_id].append(result.total_weighted_tardiness)
+    def record(row):
+        rows.append(row)
+        method = f'{row["policy"]}_{row["mode"]}'
+        costs[method][int(row["instance_id"])].append(int(row["total_weighted_tardiness"]))
 
     for mode in MODES:
         generators = [Random(seed) for seed in seeds]
         for item in instances:
-            result = evaluate_sequence(item, static_sequence(item, *STATIC[mode]))
-            record(item, mode, "static", "", 1, result)
-            for repetition, (seed, rng) in enumerate(zip(seeds, generators), 1):
-                _, result = rollout(item, mode, 1, lambda _: rng.randrange(len(WEIGHTS)))
-                record(item, mode, "random_weighted", seed, repetition, result)
+            if cached is None:
+                result = evaluate_sequence(item, static_sequence(item, *STATIC[mode]))
+                record(result_row(item, mode, "static", "", 1, result))
+                for repetition, (seed, rng) in enumerate(zip(seeds, generators), 1):
+                    _, result = rollout(item, mode, 1, lambda _: rng.randrange(len(WEIGHTS)))
+                    record(result_row(item, mode, "random_weighted", seed, repetition, result))
+            else:
+                for row in cached[mode, str(item.instance_id)]:
+                    record(row)
             for seed, (choose, K, _, _) in sorted(policies.get(mode, {}).items()):
                 _, result = rollout(item, mode, K, choose)
-                record(item, mode, "dqn", seed, 1, result)
+                record(result_row(item, mode, "dqn", seed, 1, result))
     means, comparisons = summarize(costs)
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
@@ -99,6 +137,7 @@ def evaluate(args, policies):
         "baselines_only": args.baselines_only,
         "random_repeats_per_instance": args.random_repeats,
         "random_seeds": seeds,
+        "baseline_details_source": str(args.baseline_details) if args.baseline_details else None,
         "static_weight_ids": {mode: weight_id for mode, (_, weight_id) in STATIC.items()},
         "checkpoints": [
             {"mode": mode, "seed": seed, "K": K, "path": str(path), "episodes": episodes}
@@ -118,6 +157,8 @@ def main():
         parser.add_argument(f"--{mode}", type=Path, action="append",
                             help="Checkpoint or run directory. Repeat for multiple seeds.")
     parser.add_argument("--baselines-only", action="store_true")
+    parser.add_argument("--baseline-details", type=Path,
+                        help="Reuse a verified baseline CSV for the same data and settings")
     parser.add_argument("--random-repeats", type=int, default=10)
     parser.add_argument("--random-seed", type=int, default=91000)
     parser.add_argument("--output", type=Path, default=RESULTS / "comparison")
@@ -132,7 +173,10 @@ def main():
         policies = load_policies(args)
     except (ImportError, OSError, ValueError) as error:
         parser.exit(1, f"Cannot load CPU policies: {error}\n")
-    evaluate(args, policies)
+    try:
+        evaluate(args, policies)
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"Cannot evaluate policies: {error}\n")
 
 
 if __name__ == "__main__":

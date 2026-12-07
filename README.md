@@ -149,15 +149,21 @@ python scripts/evaluate_dqn.py --baselines-only --output results/dqn/baselines
 python -m unittest discover -s tests -v
 ```
 
-CPU PyTorch를 사용할 수 있는 Python에서 아래 명령을 실행합니다. 이번 실행에서는 기본 Python에 PyTorch가 없었고, 기존 CPU PyTorch 환경도 Windows 애플리케이션 제어 정책으로 로드가 차단됐습니다.
+Windows에서 Miniconda Python과 PyTorch `2.10.0+cpu`로 시드 42 실험을 실행하는 명령입니다. 소규모 학습은 워밍업 64스텝으로 두 에피소드를 실행합니다. 본 학습은 기본 워밍업 1,000스텝을 사용합니다.
 
-```sh
-python scripts/train_dqn.py --mode current --seed 42 --episodes 2 --warmup-steps 64 --output results/dqn/smoke_current
-python scripts/train_dqn.py --mode current --seed 42 --episodes 1200 --output results/dqn/current_42
-python scripts/train_dqn.py --mode urgent --seed 42 --episodes 1200 --output results/dqn/urgent_42
-python scripts/evaluate_dqn.py --current results/dqn/current_42 --urgent results/dqn/urgent_42 --output results/dqn/comparison
+```powershell
+$dqnPython = 'C:\Users\lmjap\miniconda3\python.exe'
+& $dqnPython -m unittest discover -s tests -v
+foreach ($mode in 'current', 'urgent') {
+    & $dqnPython scripts/train_dqn.py --mode $mode --seed 42 --episodes 2 --warmup-steps 64 --output "results/dqn/cpu_seed42/smoke_$mode"
+}
+& $dqnPython scripts/evaluate_dqn.py --current results/dqn/cpu_seed42/smoke_current --urgent results/dqn/cpu_seed42/smoke_urgent --output results/dqn/cpu_seed42/smoke_comparison
+foreach ($mode in 'current', 'urgent') {
+    & $dqnPython scripts/train_dqn.py --mode $mode --seed 42 --episodes 1200 --output "results/dqn/cpu_seed42/full_$mode"
+}
+& $dqnPython scripts/evaluate_dqn.py --current results/dqn/cpu_seed42/full_current --urgent results/dqn/cpu_seed42/full_urgent --baseline-details results/dqn/baselines/validation_details.csv --output results/dqn/cpu_seed42/full_comparison
 ```
 
 매 200 에피소드와 마지막 에피소드에 검증 240개를 epsilon 0으로 평가합니다. **이 검증 결과는 체크포인트 선택에 사용됩니다.** 평균 총 가중 납기 지연이 최소인 체크포인트를 고르며, 동률이면 먼저 저장된 체크포인트를 선택합니다. 각 실행 디렉터리에 `config.json`, `training.csv`, 단계별 체크포인트와 검증 CSV, 선택 경로를 담은 `selected.json`을 저장합니다. 학습 스크립트는 저장한 체크포인트를 다시 읽어 240개 모두의 행동과 평가 결과가 같은지 확인합니다.
 
-비교 결과는 `results/dqn/comparison/validation_details.csv`와 `validation_summary.json`에 저장합니다. 비교 실행에는 `--current`, `--urgent`를 시드별로 반복할 수 있습니다. 여러 학습 시드나 무작위 반복은 인스턴스별로 평균을 낸 뒤 짝지어 비교합니다. 비용 차이는 왼쪽 정책에서 오른쪽 정책의 비용을 뺀 값이며, 왼쪽 정책의 비용이 낮으면 승입니다. `results/dqn/`은 Git 추적 대상에서 제외됩니다.
+본 학습 비교의 상세 CSV와 요약 JSON은 `results/dqn/cpu_seed42/full_comparison/`에 저장합니다. `--baseline-details`에는 같은 검증 데이터와 고정·무작위 설정으로 생성했음을 확인한 상세 CSV를 지정합니다. 이전 기준선 CSV에 작업 순서 열이 없으면 해당 기준선의 작업 순서 칸은 비어 있습니다. 비교 실행에는 `--current`, `--urgent`를 시드별로 반복할 수 있습니다. 여러 학습 시드나 무작위 반복은 인스턴스별로 평균을 낸 뒤 짝지어 비교합니다. 비용 차이는 왼쪽 정책에서 오른쪽 정책의 비용을 뺀 값이며, 왼쪽 정책의 비용이 낮으면 승입니다. `results/dqn/`은 Git 추적 대상에서 제외됩니다.
