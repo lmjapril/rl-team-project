@@ -1,12 +1,100 @@
 # rl-team-project
-Reinforcement Learning Team Project
 
-## WTSDS 공식 최종 평가
+순서 의존 셋업 시간을 고려해 단일 장비에서 작업 순서를 정하는 강화학습 프로젝트입니다. WTSDS 인스턴스마다 작업 60개를 처리하며, 셋업을 포함한 완료 시각을 기준으로 총 가중 납기 지연 $\sum_j w_j \max(C_j-d_j,0)$을 최소화합니다.
 
-저장소 루트에서 CPU PyTorch가 설치된 Python으로 실행합니다. 기존 결과를 보존하려면 실행마다 새 디렉터리를 지정합니다. 데이터가 없으면 아래의 기존 검증·학습 데이터 생성 명령을 사용합니다. 체크포인트가 없으면 해당 시드·모드의 학습을 실행합니다.
+매 단계에서 남은 작업의 납기 긴급도, 셋업 선호도, 중요도/처리 시간 비율을 정규화한 뒤 가중합이 가장 높은 작업을 고릅니다. Static은 고정 가중치 ID를 쓰고, DQN은 현재 상태를 보고 다섯 가중치 ID 중 하나를 고릅니다. Current는 즉시 셋업을, Urgent는 즉시 셋업과 긴급한 다른 작업 최대 3개로의 평균 후속 셋업을 사용합니다.
+
+핵심 질문은 가중치를 상태에 따라 고르는 정책이 고정 규칙보다 비용을 줄이는지, 작업 선택에서 발생하는 손실이 어디에서 오는지입니다. 핵심 기여는 **동일한 스케줄 상태에서 작업 선택 손실을 후보 제한과 후보 내 선택으로 나누는 평가 설계**입니다. 마지막 7개 정확 재배치는 후반부 순서 수정으로 전체 스케줄의 비용 격차를 얼마나 줄일 수 있는지 확인합니다.
+
+| 데이터 | 인스턴스 수 | 용도 |
+| --- | ---: | --- |
+| 생성 학습 | 1,200 | DQN 학습 및 보상 스케일 산정 |
+| 생성 검증 | 240 | ATCS 파라미터, Static 가중치, DQN 체크포인트 선택 |
+| 공식 WTSDS 원본 | 120 | 설정을 확정한 후 A·B·C 최종 평가 |
+
+생성 검증에서 ATCS의 25개 조합 중 `k1=8.0, k2=0.5`를 선택했습니다. 이 조합의 **검증** 평균 비용은 179,849.89입니다. Static은 Current에 ID 2, All과 Urgent에 ID 0을 사용했습니다. DQN은 각 시드·모드의 1,200에피소드 CPU 학습 중 200에피소드마다 탐색 없이 검증하고, 평균 비용이 가장 낮은 체크포인트를 선택했습니다. 동률이면 먼저 저장한 체크포인트를 사용했습니다.
+
+| 학습 시드 | Current 선택 에피소드 | Urgent 선택 에피소드 |
+| ---: | ---: | ---: |
+| 42 | 400 | 600 |
+| 43 | 1,000 | 1,000 |
+| 44 | 1,000 | 800 |
+
+## 공식 WTSDS 최종 평가
+
+### A. 정책별 평균 총 가중 납기 지연
+
+공식 120개에서 **ATCS의 평균 비용이 가장 낮았습니다**. DQN은 Current와 Urgent 모두 같은 모드의 Static보다 평균 비용이 높았으며, 시드별 비교에서도 같은 결과였습니다.
+
+| 정책 | 평균 비용 | 학습 시드 간 모집단 표준편차 |
+| --- | ---: | ---: |
+| ATCS | 178,595.42 | — |
+| Static Current | 205,098.77 | — |
+| DQN Current | 224,710.60 | 10,839.39 |
+| Static All | 241,224.33 | — |
+| Random Weighted Current | 243,728.59 | — |
+| Static Urgent | 250,769.92 | — |
+| DQN Urgent | 295,561.74 | 9,936.46 |
+| Random Weighted Urgent | 297,891.56 | — |
+| Minimum Setup | 381,496.72 | — |
+| SPT | 638,452.12 | — |
+| EDD | 667,268.90 | — |
+
+![공식 120개에서 정책별 평균 총 가중 납기 지연과 DQN 시드 간 편차](docs/figures/official-policy-costs.png)
+
+DQN은 각 시드에서 공식 120개의 평균 비용을 먼저 구한 후 시드 42·43·44의 평균을 냈습니다. 오차 막대는 학습 시드 3개의 평균 비용 사이의 모집단 표준편차이며, 인스턴스별 비용의 편차와 구분됩니다. Random Weighted는 인스턴스마다 10회 반복한 비용을 먼저 평균했습니다.
+
+### B. 공통 후반부 상태에서의 작업 선택 손실
+
+공식 인스턴스마다 Static Current(ID 2)가 처음 53개를 배치한 상태를 고정했습니다. DQN 시드 42의 Current와 Urgent는 현재 시각, 직전 작업, 남은 7개 작업이 같은 상태에서 첫 작업을 선택했습니다. 첫 작업을 정한 다음에는 남은 순서를 정확히 최적화합니다.
+
+후보 제한 손실은 해당 모드에서 다섯 가중치가 추천한 작업들로 첫 작업을 제한할 때의 최소 비용과 전체 7개를 허용할 때의 최소 비용 차이입니다. 후보 내 선택 손실은 DQN이 고른 첫 작업을 강제했을 때의 최소 비용과 추천 후보를 허용할 때의 최소 비용 차이입니다. 최적 첫 작업 포함률은 동률을 포함한 최적 첫 작업 중 하나라도 추천 후보에 들어 있는 상태의 비율입니다.
+
+| 모드 | 평균 후보 제한 손실 | 평균 후보 내 선택 손실 | 평균 총손실 | 최적 첫 작업 포함률 |
+| --- | ---: | ---: | ---: | ---: |
+| Current | 27.94 | 279.01 | 306.95 | 89.17% (107/120) |
+| Urgent | 45.03 | 335.91 | 380.93 | 84.17% (101/120) |
+
+![Current와 Urgent의 평균 후보 제한 손실 및 후보 내 선택 손실 누적 막대](docs/figures/first-job-decision-loss.png)
+
+총손실은 반올림 전 두 평균을 더해 표시했습니다. 두 모드 모두 평균 후보 내 선택 손실이 더 컸습니다. 이 집계의 적용 범위는 공통 후반부 상태 120개에서의 첫 결정 한 번이며, 60단계 전체 스케줄의 비용 격차는 A에서 별도로 비교합니다.
+
+### C. 마지막 7개 정확 재배치
+
+Static Current와 DQN Current(시드 42)가 **각자 만든 처음 53개 작업**을 고정하고, 해당 상태에서 마지막 7개의 순서를 정확히 최적화했습니다. 최적 비용이 기존과 같으면 기존 순서를 유지했습니다.
+
+| 정책 | 재배치 전 평균 비용 | 재배치 후 평균 비용 | 평균 절대 감소량 | 개선 / 동률 |
+| --- | ---: | ---: | ---: | ---: |
+| Static Current | 205,098.77 | 204,054.76 | 1,044.01 | 110 / 10 |
+| DQN Current (시드 42) | 215,321.10 | 212,907.85 | 2,413.25 | 115 / 5 |
+
+![Static Current와 DQN Current 시드 42의 재배치 전후 평균 비용, 감소량 및 격차](docs/figures/exact-tail-repair.png)
+
+평균 비용 격차(DQN − Static)는 **10,222.33에서 8,853.09로 1,369.24 감소**했습니다. 인스턴스별 효과는 달랐으며 격차가 오히려 커진 경우도 28개였습니다. 그림의 위쪽은 평균 전체 비용과 절대 감소량, 아래쪽의 0 기준 막대는 두 정책의 평균 비용 격차를 표시합니다.
+
+### 결과 근거
+
+실행 기록은 로컬의 `results/final_wtsds/20261207_seeds42_43_44/`에 있습니다. 설정과 체크포인트 선택은 `settings.json`, ATCS 검증 평균은 `atcs_validation/grid.csv`, A의 전체 평균과 짝지은 비교는 `official/A_baselines/means.csv`와 `paired.csv`, B와 C는 각각 `official/B_decision_regret/summary.json`과 `official/C_tail_repair/summary.json`을 사용했습니다. `verification.json`은 공식 원본 120개와 12개 조건에서 A 상세 3,960행, B·C 상세 각 240행을 확인하고 집계를 재계산해 통과한 기록입니다.
+
+## 공식 평가 재현
+
+평가 및 데이터 준비 스크립트는 저장소에 있습니다. 공식 원본, 생성 데이터, 체크포인트 및 평가 출력은 Git에서 제외되므로 새 clone에서 아래 순서로 준비합니다. 기존 결과를 재현할 때는 같은 CPU 환경을 사용하세요. 기록된 학습 환경은 Windows와 PyTorch `2.10.0+cpu`이며, 학습 및 평가에서 PyTorch CPU 스레드 1개를 사용했습니다.
+
+저장소 루트에서 CPU PyTorch가 설치된 환경을 활성화하고 PowerShell에서 실행합니다. 아래의 `python`은 해당 환경의 실행 파일 경로로 바꿀 수 있습니다.
 
 ```powershell
-$python = 'C:\Users\lmjap\miniconda3\python.exe'
+$python = 'python'
+& $python scripts/download_wtsds.py
+& $python scripts/download_wtsds.py --verify-only
+& $python scripts/generate_validation.py --seed 20261207
+& $python scripts/generate_training.py --seed 20261208
+& $python scripts/generate_training.py --verify-only
+& $python scripts/evaluate_static.py data/validation/wtsds results/wtsds_static_validation.csv
+```
+
+각 학습 실행은 검증 비용으로 체크포인트를 선택해 `selected.json`을 기록합니다. 기존 실행을 재사용하는 경우 각 시드·모드의 디렉터리에 완료된 `training.csv`, `selected.json`, 선택된 체크포인트와 그 검증 CSV가 필요합니다. `prepare`는 이 경로를 저장소 루트 기준으로 읽으며 학습 로그, 체크포인트 메타데이터, 검증 점수를 확인합니다.
+
+```powershell
 foreach ($seed in 42,43,44) {
     foreach ($mode in 'current','urgent') {
         $checkpointRun = "results/dqn/cpu_seed${seed}/full_${mode}"
@@ -20,29 +108,19 @@ $run = 'results/final_wtsds/reproduction'
 & $python scripts/evaluate_final_wtsds.py prepare --output $run
 if ($LASTEXITCODE -ne 0) { throw 'Validation preparation failed' }
 & $python scripts/evaluate_final_wtsds.py official --settings "$run/settings.json" --output "$run/official"
+if ($LASTEXITCODE -ne 0) { throw 'Official evaluation failed' }
 & $python -m unittest discover -s tests -v
 ```
 
-`prepare`는 생성 검증 240개에서 ATCS 25개 조합을 비교하고 선택된 DQN 체크포인트의 비용을 다시 계산합니다. 완료된 학습 범위, 체크포인트 경로와 SHA-256, Static 가중치, Random 시드 및 후반부 분석 설정을 `settings.json`에 저장합니다. `official`은 이 설정으로 공식 원본 120개를 평가합니다. 확정된 설정으로 다시 실행하려면 같은 `--settings`와 새로운 `--output`을 지정합니다.
+`prepare`는 생성 검증에서 ATCS를 탐색하고 체크포인트를 검증한 뒤, 데이터 지문과 체크포인트 경로·SHA-256를 포함한 `settings.json`을 생성합니다. Static 가중치 ID는 검증 선택값이 평가 코드에 고정되어 있습니다. `official`은 설정에 기록된 원본 데이터 지문과 체크포인트 해시를 확인한 후 공식 평가 결과를 저장합니다. 같은 설정과 입력을 보관했다면 새 `--output`으로 `official`부터 재현할 수 있습니다. 두 명령의 출력 디렉터리는 실행 전에 존재하지 않는 경로여야 합니다.
 
-실제 실행 결과는 `results/final_wtsds/20261207_seeds42_43_44/`에 있습니다.
-
-- `atcs_validation/`에는 생성 검증의 조합별 평균과 인스턴스별 비용이 있습니다.
-- `official/A_baselines/`에는 정책별 상세, 전체·조건별 평균, 짝지은 비교가 있습니다. Random Weighted 비교는 인스턴스별 10회 반복 평균을 사용하며 시드 간 표준편차는 모집단 기준입니다. Static Urgent와 All은 ID 0을 공유합니다. Urgent와 Current의 차이에는 검증에서 각각 고른 가중치의 차이도 포함됩니다.
-- `official/B_decision_regret/`에는 공통 후반부 상태에서 첫 작업 선택의 후보 제한 손실과 후보 내 선택 손실이 있습니다.
-- `official/C_tail_repair/`에는 각 정책이 만든 처음 53개를 고정한 재배치 전후 결과와 `perf_counter()` 배치 시간이 있습니다. 시간은 A의 원래 스케줄을 입력으로 받아 정확 재배치에 걸린 경과 시간입니다.
-
-## 프로젝트 목적
-
-단일 장비에서 순서에 따라 달라지는 셋업 시간을 고려해 작업 순서를 정하고 총 가중 납기 지연을 줄이는 강화학습 프로젝트입니다. 공식 WTSDS 인스턴스는 최종 테스트에 사용합니다.
-
-## WTSDS 작업 선택 손실 분석
+## 생성 검증에서의 작업 선택 손실 분석
 
 저장소 루트에서 아래 PowerShell 명령을 실행합니다. 생성 검증 240개를 인스턴스 ID로 정렬하고, 샘플 시드 42로 Tau/R/Eta 12개 조건에서 각각 2개씩 뽑습니다. Static Current 가중치 ID 2로 53개 작업을 처리한 뒤, 남은 7개 작업의 같은 상태와 관측을 두 모드에 사용합니다. 기본 체크포인트는 시드 42의 Current 400에피소드와 Urgent 600에피소드이며 CPU에서 탐색 없이 평가합니다.
 
 ```powershell
-& 'C:/Users/lmjap/miniconda3/python.exe' scripts/analyze_decision_regret.py
-& 'C:/Users/lmjap/miniconda3/python.exe' -m unittest discover -s tests -v
+python scripts/analyze_decision_regret.py
+python -m unittest discover -s tests -v
 ```
 
 잔여 비용은 현재 시각과 직전 작업에서 이어지는 잔여 작업의 가중 납기 지연 합입니다. 최대 7개까지 모든 순열을 열거하며, 아래의 세 비용 모두 첫 작업 다음에는 최적 잔여 순서를 허용합니다. 동률인 최적 첫 작업은 모두 포함률에 반영하고, 출력하는 대표 순서는 작업 ID 사전순으로 정합니다.
@@ -57,14 +135,14 @@ if ($LASTEXITCODE -ne 0) { throw 'Validation preparation failed' }
 
 `results/decision_regret/details.csv`에 인스턴스·모드별 공통 상태, 추천 작업, DQN 선택과 비용을 기록합니다. `paired.csv`는 인스턴스별 최적 첫 작업 포함 여부와 후보 제한 손실 차이(Urgent − Current)를 담습니다. `summary.json`에는 샘플 시드와 인스턴스 ID, 체크포인트, 손실 평균·중앙값·0 비율, 고유 추천 작업 수 분포가 있습니다. 지표의 적용 범위는 생성 검증 세트에서 Static Current가 만든 공통 후반부 상태입니다.
 
-## WTSDS 마지막 7개 작업 정확 재배치
+## 생성 검증에서의 마지막 7개 작업 정확 재배치
 
 Static Current(가중치 ID 2)와 DQN Current(시드 42, 400에피소드, CPU에서 탐색 없이 실행)가 각자 생성한 처음 53개 작업을 고정합니다. 53번째 작업의 완료 시각과 작업 ID에서 시작해 마지막 7개의 최적 순서를 찾습니다. 비용이 같으면 기존 순서를 유지합니다. 비용 감소량은 이 재배치로 만회한 전체 스케줄 비용입니다.
 
 저장소 루트에서 아래 PowerShell 명령을 실행합니다. 예비 실행은 작업 선택 손실 분석에 저장된 샘플 시드 42의 인스턴스 ID를 재사용합니다. `--validation`과 `--checkpoint`로 입력 경로를 지정할 수 있습니다.
 
 ```powershell
-$tailPython = 'C:/Users/lmjap/miniconda3/python.exe'
+$tailPython = 'python'
 $tailIds = (Get-Content results/decision_regret/summary.json -Raw | ConvertFrom-Json).selected_instance_ids
 & $tailPython scripts/evaluate_tail_repair.py --output results/exact_tail_repair/sample_seed42 --instance-ids $tailIds
 & $tailPython scripts/evaluate_tail_repair.py --output results/exact_tail_repair/full_validation
@@ -222,7 +300,7 @@ python -m unittest discover -s tests -v
 Windows에서 Miniconda Python과 PyTorch `2.10.0+cpu`로 시드 42 실험을 실행하는 명령입니다. 소규모 학습은 워밍업 64스텝으로 두 에피소드를 실행합니다. 본 학습은 기본 워밍업 1,000스텝을 사용합니다.
 
 ```powershell
-$dqnPython = 'C:\Users\lmjap\miniconda3\python.exe'
+$dqnPython = 'python'
 & $dqnPython -m unittest discover -s tests -v
 foreach ($mode in 'current', 'urgent') {
     & $dqnPython scripts/train_dqn.py --mode $mode --seed 42 --episodes 2 --warmup-steps 64 --output "results/dqn/cpu_seed42/smoke_$mode"
