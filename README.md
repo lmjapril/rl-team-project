@@ -1,4 +1,4 @@
-# Reinforce_Learning_jimin
+# Reinforce_Learning
 
 [lmjapril/rl-team-project](https://github.com/lmjapril/rl-team-project)를 기반으로 학습량,
 상태 정보 확장, 학습률 감소, Double DQN의 추가 실험을 진행한 프로젝트입니다.
