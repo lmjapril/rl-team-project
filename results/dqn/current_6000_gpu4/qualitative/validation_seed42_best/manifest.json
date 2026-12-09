@@ -1,0 +1,83 @@
+{
+  "run": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4",
+  "split": "validation",
+  "seed": 42,
+  "device": "cpu",
+  "checkpoint_choice": "best",
+  "budgets": [
+    1200,
+    6000
+  ],
+  "checkpoints": [
+    {
+      "policy": "dqn_1200",
+      "budget": 1200,
+      "selected_episode": 800,
+      "validation_mean_cost": 208413.3875,
+      "path": "seed_42/episode_0800.pt",
+      "sha256": "5eaa2996971cf65dbd15d8fab196149fb63988b9f2adece5f126ee6ceb86191a"
+    },
+    {
+      "policy": "dqn_6000",
+      "budget": 6000,
+      "selected_episode": 800,
+      "validation_mean_cost": 208413.3875,
+      "path": "seed_42/episode_0800.pt",
+      "sha256": "5eaa2996971cf65dbd15d8fab196149fb63988b9f2adece5f126ee6ceb86191a"
+    }
+  ],
+  "reference": "atcs",
+  "dataset_digests": {
+    "raw": "43a47bee4ab6265598d9575e251da1a9407c9e2633c26a3f6105747206643cb2",
+    "validation": "1e95c09eec55cbf92fde8d34ee30c4969be0cd4f88f98b05555ef36593c34834",
+    "train": "773e5b27a314200fe254bfd97593834cdde56c3d9a9a9f240ebc4a8d511496bb"
+  },
+  "atcs": {
+    "k1": 8.0,
+    "k2": 0.5,
+    "mean_cost": 179849.8875
+  },
+  "weights": [
+    [
+      0.34,
+      0.33,
+      0.33
+    ],
+    [
+      0.65,
+      0.15,
+      0.2
+    ],
+    [
+      0.15,
+      0.65,
+      0.2
+    ],
+    [
+      0.15,
+      0.2,
+      0.65
+    ],
+    [
+      0.45,
+      0.45,
+      0.1
+    ]
+  ],
+  "case_selection": "min, lower median, max signed target-minus-reference cost; ID breaks ties",
+  "cases": [
+    {
+      "label": "low_delta",
+      "instance_id": 181
+    },
+    {
+      "label": "middle_delta",
+      "instance_id": 115
+    },
+    {
+      "label": "high_delta",
+      "instance_id": 157
+    }
+  ],
+  "scope": "Synthetic benchmark; qualitative single-seed diagnosis. No training or industrial deployment."
+}

@@ -1,0 +1,755 @@
+{
+  "selection_split": "validation",
+  "evaluation_split": "raw",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "dataset_digests": {
+    "train": "773e5b27a314200fe254bfd97593834cdde56c3d9a9a9f240ebc4a8d511496bb",
+    "validation": "1e95c09eec55cbf92fde8d34ee30c4969be0cd4f88f98b05555ef36593c34834",
+    "raw": "43a47bee4ab6265598d9575e251da1a9407c9e2633c26a3f6105747206643cb2"
+  },
+  "instance_counts": {
+    "train": 1200,
+    "validation": 240,
+    "raw": 120
+  },
+  "sources": {
+    "budget": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4",
+    "observation": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4",
+    "learning_rate": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_low_lr_3600_gpu4",
+    "double_dqn": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_double_dqn_3600_gpu4"
+  },
+  "training_hardware": {
+    "physical_gpu_index": 4,
+    "gpu_uuid": "GPU-141faa53-5645-1444-c7da-fe71073087b0",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "device": "cuda:0",
+    "torch_version": "2.13.0+cu130",
+    "cuda_version": "13.0"
+  },
+  "atcs": {
+    "k1": 8.0,
+    "k2": 0.5,
+    "mean_cost": 179849.8875
+  },
+  "static_current_weight_id": 2,
+  "labels": {
+    "summary": "DQN 8 features\nlr=0.001",
+    "recommended": "DQN 28 features\nlr=0.001",
+    "low_lr": "DQN 28 features\nlr=0.0003",
+    "double_dqn": "Double DQN 28 features\nlr=0.001",
+    "static_current": "Static Current",
+    "atcs": "ATCS"
+  },
+  "evaluations": [
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_42/episode_0800.pt",
+      "sha256": "5eaa2996971cf65dbd15d8fab196149fb63988b9f2adece5f126ee6ceb86191a",
+      "mode": "current",
+      "seed": 42,
+      "episodes": 800,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 208413.3875,
+      "observation": "summary",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_01"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_43/episode_1000.pt",
+      "sha256": "f8e9a2d570833c7307daf6eba9e41862a724c88cbaa80780bd625a7fc7fc9cf6",
+      "mode": "current",
+      "seed": 43,
+      "episodes": 1000,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 222750.45,
+      "observation": "summary",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_02"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_44/episode_0800.pt",
+      "sha256": "697cc70942005cba34398ef0f504fb10feeb3bff93fc444f3d4060767a1886d9",
+      "mode": "current",
+      "seed": 44,
+      "episodes": 800,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 218123.66666666666,
+      "observation": "summary",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_03"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4/recommended/seed_42/episode_3600.pt",
+      "sha256": "f18edebde7095dd4b6d574c42af83713afa375dd8af61e78406d7b7f649dc048",
+      "mode": "current",
+      "seed": 42,
+      "episodes": 3600,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 211872.575,
+      "observation": "recommended",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_04"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4/recommended/seed_43/episode_2000.pt",
+      "sha256": "f9c1a6f139dd1398f3e5a1ee9e3a7121081a77f1b9dfcd76f422d758568ed596",
+      "mode": "current",
+      "seed": 43,
+      "episodes": 2000,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 214767.65833333333,
+      "observation": "recommended",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_05"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4/recommended/seed_44/episode_3000.pt",
+      "sha256": "d77cec5b3e17a3dad0996e9c3ff4fac20a9bb5d47b4fcecd36ca89f5f64091c9",
+      "mode": "current",
+      "seed": 44,
+      "episodes": 3000,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 212609.24166666667,
+      "observation": "recommended",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_06"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_low_lr_3600_gpu4/low_lr/seed_42/episode_2400.pt",
+      "sha256": "72b1380674c38364da8e62d1cd121bb40803c3168a93ab4a0a527e9d8ea2cfa4",
+      "mode": "current",
+      "seed": 42,
+      "episodes": 2400,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.0003,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 204884.625,
+      "observation": "recommended",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_07"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_low_lr_3600_gpu4/low_lr/seed_43/episode_3000.pt",
+      "sha256": "ae5546debbde2d6a08b4368e210de755169bd16fccb98222aa4ab617ac90d8f4",
+      "mode": "current",
+      "seed": 43,
+      "episodes": 3000,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.0003,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 213347.42916666667,
+      "observation": "recommended",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_08"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_low_lr_3600_gpu4/low_lr/seed_44/episode_1800.pt",
+      "sha256": "508577d3b3b15e415930208cd899df30d27dafa79b691b8227481a2e4911a3cf",
+      "mode": "current",
+      "seed": 44,
+      "episodes": 1800,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.0003,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 210421.95,
+      "observation": "recommended",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_09"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_double_dqn_3600_gpu4/double_dqn/seed_42/episode_3400.pt",
+      "sha256": "e577cb78443909bc6796109b322a400f487e3e38722dc491a4df3f4a6e5f2160",
+      "mode": "current",
+      "seed": 42,
+      "episodes": 3400,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 209174.09166666667,
+      "observation": "recommended",
+      "algorithm": "double_dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_10"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_double_dqn_3600_gpu4/double_dqn/seed_43/episode_2000.pt",
+      "sha256": "940bb1f94e62887c1d9ce3506ab0036937506525f322cffae2477f8ac1e45293",
+      "mode": "current",
+      "seed": 43,
+      "episodes": 2000,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 212883.80416666667,
+      "observation": "recommended",
+      "algorithm": "double_dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_11"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_double_dqn_3600_gpu4/double_dqn/seed_44/episode_1200.pt",
+      "sha256": "1d761a3475cac3e9811630403d25848609e89bdd9bb03af23025777e02296569",
+      "mode": "current",
+      "seed": 44,
+      "episodes": 1200,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 208524.65416666667,
+      "observation": "recommended",
+      "algorithm": "double_dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_12"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_42/episode_1200.pt",
+      "sha256": "369c8473cbe424151e808bafb1f8053276e974dfeffc64be09ca0619f237cb53",
+      "mode": "current",
+      "seed": 42,
+      "episodes": 1200,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 236861.44583333333,
+      "observation": "summary",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_13"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_42/episode_3600.pt",
+      "sha256": "85a67e7dba9ad8b7a54ebefd370927643e539a06b97cac775be6c098a02ad58b",
+      "mode": "current",
+      "seed": 42,
+      "episodes": 3600,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 240938.0625,
+      "observation": "summary",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_14"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_42/episode_6000.pt",
+      "sha256": "d6e6acadb3f57b26c7dd48d345e09b46268b934d8e586c7d839c86df08eb5d1f",
+      "mode": "current",
+      "seed": 42,
+      "episodes": 6000,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 226850.4375,
+      "observation": "summary",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_15"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_43/episode_1200.pt",
+      "sha256": "15eb5d7bc9aba23587a39acbec4f2808f601cffb6bb57f55bc02402a3b3032a7",
+      "mode": "current",
+      "seed": 43,
+      "episodes": 1200,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 254860.36666666667,
+      "observation": "summary",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_16"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_43/episode_3600.pt",
+      "sha256": "372a957b4be8c914e8aa0cfaba4cd7591fd2f4aae1b88b5f815371a4c7d1ef3f",
+      "mode": "current",
+      "seed": 43,
+      "episodes": 3600,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 256877.575,
+      "observation": "summary",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_17"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_43/episode_6000.pt",
+      "sha256": "e1b162ab1252132a178b649358b465084b4505dfe3cfc0df70911e0157f0c5e5",
+      "mode": "current",
+      "seed": 43,
+      "episodes": 6000,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 249968.99583333332,
+      "observation": "summary",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_18"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_44/episode_1200.pt",
+      "sha256": "ed455d8da492277157ca71b548f089fc43a9432f19d34ce937e262d2cc1bf4c9",
+      "mode": "current",
+      "seed": 44,
+      "episodes": 1200,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 247919.8625,
+      "observation": "summary",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_19"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_44/episode_3600.pt",
+      "sha256": "eab43f34cc4d127c831ffa6882567cdb6eae62be028e415ea103ad1c47e2e8c5",
+      "mode": "current",
+      "seed": 44,
+      "episodes": 3600,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 236909.95833333334,
+      "observation": "summary",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_20"
+    },
+    {
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_44/episode_6000.pt",
+      "sha256": "b32db299c6e0b5c2ffa9cfef0e870d551cdf3517a42f35a560eac680d9726e13",
+      "mode": "current",
+      "seed": 44,
+      "episodes": 6000,
+      "K": 2115.7166666666667,
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "validation_mean_cost": 270386.68333333335,
+      "observation": "summary",
+      "algorithm": "dqn",
+      "torch_version": "2.13.0+cu130",
+      "id": "model_21"
+    }
+  ],
+  "comparisons": [
+    {
+      "variant": "summary",
+      "seed": 42,
+      "checkpoint_id": "model_01"
+    },
+    {
+      "variant": "summary",
+      "seed": 43,
+      "checkpoint_id": "model_02"
+    },
+    {
+      "variant": "summary",
+      "seed": 44,
+      "checkpoint_id": "model_03"
+    },
+    {
+      "variant": "recommended",
+      "seed": 42,
+      "checkpoint_id": "model_04"
+    },
+    {
+      "variant": "recommended",
+      "seed": 43,
+      "checkpoint_id": "model_05"
+    },
+    {
+      "variant": "recommended",
+      "seed": 44,
+      "checkpoint_id": "model_06"
+    },
+    {
+      "variant": "low_lr",
+      "seed": 42,
+      "checkpoint_id": "model_07"
+    },
+    {
+      "variant": "low_lr",
+      "seed": 43,
+      "checkpoint_id": "model_08"
+    },
+    {
+      "variant": "low_lr",
+      "seed": 44,
+      "checkpoint_id": "model_09"
+    },
+    {
+      "variant": "double_dqn",
+      "seed": 42,
+      "checkpoint_id": "model_10"
+    },
+    {
+      "variant": "double_dqn",
+      "seed": 43,
+      "checkpoint_id": "model_11"
+    },
+    {
+      "variant": "double_dqn",
+      "seed": 44,
+      "checkpoint_id": "model_12"
+    }
+  ],
+  "learning_budgets": [
+    {
+      "budget": 1200,
+      "selection": "best",
+      "seed": 42,
+      "checkpoint_id": "model_01"
+    },
+    {
+      "budget": 1200,
+      "selection": "endpoint",
+      "seed": 42,
+      "checkpoint_id": "model_13"
+    },
+    {
+      "budget": 3600,
+      "selection": "best",
+      "seed": 42,
+      "checkpoint_id": "model_01"
+    },
+    {
+      "budget": 3600,
+      "selection": "endpoint",
+      "seed": 42,
+      "checkpoint_id": "model_14"
+    },
+    {
+      "budget": 6000,
+      "selection": "best",
+      "seed": 42,
+      "checkpoint_id": "model_01"
+    },
+    {
+      "budget": 6000,
+      "selection": "endpoint",
+      "seed": 42,
+      "checkpoint_id": "model_15"
+    },
+    {
+      "budget": 1200,
+      "selection": "best",
+      "seed": 43,
+      "checkpoint_id": "model_02"
+    },
+    {
+      "budget": 1200,
+      "selection": "endpoint",
+      "seed": 43,
+      "checkpoint_id": "model_16"
+    },
+    {
+      "budget": 3600,
+      "selection": "best",
+      "seed": 43,
+      "checkpoint_id": "model_02"
+    },
+    {
+      "budget": 3600,
+      "selection": "endpoint",
+      "seed": 43,
+      "checkpoint_id": "model_17"
+    },
+    {
+      "budget": 6000,
+      "selection": "best",
+      "seed": 43,
+      "checkpoint_id": "model_02"
+    },
+    {
+      "budget": 6000,
+      "selection": "endpoint",
+      "seed": 43,
+      "checkpoint_id": "model_18"
+    },
+    {
+      "budget": 1200,
+      "selection": "best",
+      "seed": 44,
+      "checkpoint_id": "model_03"
+    },
+    {
+      "budget": 1200,
+      "selection": "endpoint",
+      "seed": 44,
+      "checkpoint_id": "model_19"
+    },
+    {
+      "budget": 3600,
+      "selection": "best",
+      "seed": 44,
+      "checkpoint_id": "model_03"
+    },
+    {
+      "budget": 3600,
+      "selection": "endpoint",
+      "seed": 44,
+      "checkpoint_id": "model_20"
+    },
+    {
+      "budget": 6000,
+      "selection": "best",
+      "seed": 44,
+      "checkpoint_id": "model_03"
+    },
+    {
+      "budget": 6000,
+      "selection": "endpoint",
+      "seed": 44,
+      "checkpoint_id": "model_21"
+    }
+  ],
+  "note": "All model choices use validation only. Endpoints are fixed by episode, not test cost. Repeated checkpoints are evaluated once. No training or ATCS tuning is performed.",
+  "evaluation_hardware": {
+    "physical_gpu_index": 4,
+    "gpu_uuid": "GPU-141faa53-5645-1444-c7da-fe71073087b0",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "device": "cuda:0",
+    "torch_version": "2.13.0+cu130",
+    "cuda_version": "13.0"
+  }
+}

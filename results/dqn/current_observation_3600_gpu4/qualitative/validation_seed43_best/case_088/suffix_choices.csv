@@ -1,0 +1,4 @@
+policy,weight_id,job_id,C_all,C_menu,C_chosen,menu_loss,selection_loss,total_loss
+static_current,2,25,33341,33341,33566,0,225,225
+summary,1,25,33341,33341,33566,0,225,225
+recommended,3,14,33341,33341,33341,0,0,0

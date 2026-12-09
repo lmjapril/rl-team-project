@@ -1,0 +1,166 @@
+{
+  "experiment_type": "observation_ablation",
+  "config": {
+    "mode": "current",
+    "episodes": 3600,
+    "variants": [
+      "summary",
+      "recommended"
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "training_seed": 20261208,
+    "validation_seed": 20261207,
+    "validation_interval": 200,
+    "warmup_steps": 1000,
+    "log_interval": 100
+  },
+  "hardware": {
+    "physical_gpu_index": 4,
+    "gpu_uuid": "GPU-141faa53-5645-1444-c7da-fe71073087b0",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "device": "cuda:0",
+    "torch_version": "2.13.0+cu130",
+    "cuda_version": "13.0"
+  },
+  "hyperparameters": {
+    "hidden_size": 64,
+    "gamma": 1.0,
+    "learning_rate": 0.001,
+    "batch_size": 64,
+    "replay_capacity": 50000,
+    "warmup_steps": 1000,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "epsilon_decay_steps": 36000,
+    "target_update_steps": 1000
+  },
+  "dataset_digests": {
+    "raw": "43a47bee4ab6265598d9575e251da1a9407c9e2633c26a3f6105747206643cb2",
+    "validation": "1e95c09eec55cbf92fde8d34ee30c4969be0cd4f88f98b05555ef36593c34834",
+    "train": "773e5b27a314200fe254bfd97593834cdde56c3d9a9a9f240ebc4a8d511496bb"
+  },
+  "atcs": {
+    "k1": 8.0,
+    "k2": 0.5,
+    "mean_cost": 179849.8875
+  },
+  "K": 2115.7166666666667,
+  "runs": [
+    {
+      "variant": "summary",
+      "seed": 42,
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_42",
+      "budget": 3600,
+      "reused": true,
+      "selected_episode": 800,
+      "validation_mean_cost": 208413.3875,
+      "checkpoint": "episode_0800.pt",
+      "checkpoint_sha256": "5eaa2996971cf65dbd15d8fab196149fb63988b9f2adece5f126ee6ceb86191a",
+      "K": 2115.7166666666667
+    },
+    {
+      "variant": "summary",
+      "seed": 43,
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_43",
+      "budget": 3600,
+      "reused": true,
+      "selected_episode": 1000,
+      "validation_mean_cost": 222750.45,
+      "checkpoint": "episode_1000.pt",
+      "checkpoint_sha256": "f8e9a2d570833c7307daf6eba9e41862a724c88cbaa80780bd625a7fc7fc9cf6",
+      "K": 2115.7166666666667
+    },
+    {
+      "variant": "summary",
+      "seed": 44,
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_44",
+      "budget": 3600,
+      "reused": true,
+      "selected_episode": 800,
+      "validation_mean_cost": 218123.66666666666,
+      "checkpoint": "episode_0800.pt",
+      "checkpoint_sha256": "697cc70942005cba34398ef0f504fb10feeb3bff93fc444f3d4060767a1886d9",
+      "K": 2115.7166666666667
+    },
+    {
+      "variant": "recommended",
+      "seed": 42,
+      "budget": 3600,
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4/recommended/seed_42",
+      "reused": false
+    },
+    {
+      "variant": "recommended",
+      "seed": 43,
+      "budget": 3600,
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4/recommended/seed_43",
+      "reused": false
+    },
+    {
+      "variant": "recommended",
+      "seed": 44,
+      "budget": 3600,
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4/recommended/seed_44",
+      "reused": false
+    }
+  ],
+  "selection_split": "validation",
+  "official_evaluation_during_training": false,
+  "observation_features": {
+    "summary": [
+      "normalized_time",
+      "remaining_fraction",
+      "overdue_fraction",
+      "minimum_slack",
+      "median_slack",
+      "mean_setup",
+      "minimum_setup",
+      "mean_weight_rate_score"
+    ],
+    "recommended": [
+      "normalized_time",
+      "remaining_fraction",
+      "overdue_fraction",
+      "minimum_slack",
+      "median_slack",
+      "mean_setup",
+      "minimum_setup",
+      "mean_weight_rate_score",
+      "action_0_processing_time",
+      "action_0_weight",
+      "action_0_slack",
+      "action_0_setup",
+      "action_1_processing_time",
+      "action_1_weight",
+      "action_1_slack",
+      "action_1_setup",
+      "action_2_processing_time",
+      "action_2_weight",
+      "action_2_slack",
+      "action_2_setup",
+      "action_3_processing_time",
+      "action_3_weight",
+      "action_3_slack",
+      "action_3_setup",
+      "action_4_processing_time",
+      "action_4_weight",
+      "action_4_slack",
+      "action_4_setup"
+    ]
+  },
+  "recommended_feature_scales": [
+    "initial mean processing time",
+    "initial maximum job weight",
+    "initial total processing time",
+    "initial mean processing time"
+  ],
+  "parameter_counts": {
+    "summary": 5061,
+    "recommended": 6341
+  },
+  "note": "Hidden layers stay 64/64; a larger input increases first-layer parameter count."
+}

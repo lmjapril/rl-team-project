@@ -1,0 +1,5 @@
+policy,total_weighted_tardiness,total_setup_time,makespan,tardy_job_count
+static_current,139012,755,6500,32
+atcs,116220,1202,6947,31
+dqn_1200,139012,755,6500,32
+dqn_6000,139012,755,6500,32

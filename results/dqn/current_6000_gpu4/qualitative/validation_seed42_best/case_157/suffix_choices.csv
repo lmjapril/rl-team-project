@@ -1,0 +1,4 @@
+policy,weight_id,job_id,C_all,C_menu,C_chosen,menu_loss,selection_loss,total_loss
+static_current,2,0,10071,10071,10071,0,0,0
+dqn_1200,0,0,10071,10071,10071,0,0,0
+dqn_6000,0,0,10071,10071,10071,0,0,0

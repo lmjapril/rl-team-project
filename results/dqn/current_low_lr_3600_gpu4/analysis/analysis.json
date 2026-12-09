@@ -1,0 +1,70 @@
+{
+  "split": "validation",
+  "instance_count": 240,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "budget": 3600,
+  "baseline_variant": "baseline",
+  "target_variant": "low_lr",
+  "experiment_type": "training_ablation",
+  "variant_labels": {
+    "baseline": "DQN\nlr=0.001",
+    "low_lr": "DQN\nlr=0.0003"
+  },
+  "means": [
+    {
+      "variant": "baseline",
+      "mean_cost": 213083.15833333333,
+      "seed_population_std": 1228.5016977181097
+    },
+    {
+      "variant": "low_lr",
+      "mean_cost": 209551.33472222224,
+      "seed_population_std": 3509.343890459939
+    }
+  ],
+  "reduction_pct": 1.657486043822448,
+  "std_reduction_pct": -185.66048357754798,
+  "paired_after_seed_average": {
+    "wins": 147,
+    "ties": 0,
+    "losses": 93,
+    "median_cost_difference": -1900.3333333333358
+  },
+  "baseline_costs": {
+    "static_current": 205900.99166666667,
+    "atcs": 179849.8875
+  },
+  "per_seed": [
+    {
+      "seed": 42,
+      "baseline_mean_cost": 211872.575,
+      "low_lr_mean_cost": 204884.625,
+      "reduction_pct": 3.2981852417661943
+    },
+    {
+      "seed": 43,
+      "baseline_mean_cost": 214767.65833333333,
+      "low_lr_mean_cost": 213347.42916666667,
+      "reduction_pct": 0.6612863303944811
+    },
+    {
+      "seed": 44,
+      "baseline_mean_cost": 212609.24166666667,
+      "low_lr_mean_cost": 210421.95,
+      "reduction_pct": 1.028784849388598
+    }
+  ],
+  "gap_vs_baselines_pct": {
+    "static_current": 1.7728632708409187,
+    "atcs": 16.514576481023504
+  },
+  "parameter_counts": {
+    "baseline": 6341,
+    "low_lr": 6341
+  },
+  "limitations": "Validation used for checkpoint selection; few seeds; official data not evaluated here. One training setting changed; model architecture and observations are fixed."
+}

@@ -1,0 +1,55 @@
+{
+  "config": {
+    "mode": "current",
+    "episodes": 6000,
+    "budgets": [
+      1200,
+      3600,
+      6000
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "training_seed": 20261208,
+    "validation_seed": 20261207,
+    "validation_interval": 200,
+    "warmup_steps": 1000,
+    "log_interval": 100
+  },
+  "hardware": {
+    "physical_gpu_index": 4,
+    "gpu_uuid": "GPU-141faa53-5645-1444-c7da-fe71073087b0",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "device": "cuda:0",
+    "torch_version": "2.13.0+cu130",
+    "cuda_version": "13.0"
+  },
+  "hyperparameters": {
+    "hidden_size": 64,
+    "gamma": 1.0,
+    "learning_rate": 0.001,
+    "batch_size": 64,
+    "replay_capacity": 50000,
+    "warmup_steps": 1000,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "epsilon_decay_steps": 36000,
+    "target_update_steps": 1000
+  },
+  "dataset_digests": {
+    "raw": "43a47bee4ab6265598d9575e251da1a9407c9e2633c26a3f6105747206643cb2",
+    "validation": "1e95c09eec55cbf92fde8d34ee30c4969be0cd4f88f98b05555ef36593c34834",
+    "train": "773e5b27a314200fe254bfd97593834cdde56c3d9a9a9f240ebc4a8d511496bb"
+  },
+  "atcs": {
+    "k1": 8.0,
+    "k2": 0.5,
+    "mean_cost": 179849.8875
+  },
+  "static_current_validation_mean_cost": 205900.99166666667,
+  "selection_split": "validation",
+  "official_evaluation_during_training": false,
+  "note": "Compare budgets within this CUDA run; original Windows CPU results may differ."
+}

@@ -1,0 +1,83 @@
+{
+  "run": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4",
+  "split": "validation",
+  "seed": 43,
+  "device": "cpu",
+  "checkpoint_choice": "best",
+  "budgets": [
+    3600
+  ],
+  "checkpoints": [
+    {
+      "policy": "summary",
+      "budget": 3600,
+      "selected_episode": 1000,
+      "validation_mean_cost": 222750.45,
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_43/episode_1000.pt",
+      "sha256": "f8e9a2d570833c7307daf6eba9e41862a724c88cbaa80780bd625a7fc7fc9cf6"
+    },
+    {
+      "policy": "recommended",
+      "budget": 3600,
+      "selected_episode": 2000,
+      "validation_mean_cost": 214767.65833333333,
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4/recommended/seed_43/episode_2000.pt",
+      "sha256": "f9c1a6f139dd1398f3e5a1ee9e3a7121081a77f1b9dfcd76f422d758568ed596"
+    }
+  ],
+  "reference": "summary",
+  "target": "recommended",
+  "dataset_digests": {
+    "raw": "43a47bee4ab6265598d9575e251da1a9407c9e2633c26a3f6105747206643cb2",
+    "validation": "1e95c09eec55cbf92fde8d34ee30c4969be0cd4f88f98b05555ef36593c34834",
+    "train": "773e5b27a314200fe254bfd97593834cdde56c3d9a9a9f240ebc4a8d511496bb"
+  },
+  "atcs": {
+    "k1": 8.0,
+    "k2": 0.5,
+    "mean_cost": 179849.8875
+  },
+  "weights": [
+    [
+      0.34,
+      0.33,
+      0.33
+    ],
+    [
+      0.65,
+      0.15,
+      0.2
+    ],
+    [
+      0.15,
+      0.65,
+      0.2
+    ],
+    [
+      0.15,
+      0.2,
+      0.65
+    ],
+    [
+      0.45,
+      0.45,
+      0.1
+    ]
+  ],
+  "case_selection": "min, lower median, max signed target-minus-reference cost; ID breaks ties",
+  "cases": [
+    {
+      "label": "low_delta",
+      "instance_id": 88
+    },
+    {
+      "label": "middle_delta",
+      "instance_id": 6
+    },
+    {
+      "label": "high_delta",
+      "instance_id": 216
+    }
+  ],
+  "scope": "Synthetic benchmark; qualitative single-seed diagnosis. No training or industrial deployment."
+}

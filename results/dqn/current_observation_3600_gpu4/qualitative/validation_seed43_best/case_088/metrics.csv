@@ -1,0 +1,5 @@
+policy,total_weighted_tardiness,total_setup_time,makespan,tardy_job_count
+static_current,175973,336,6401,34
+atcs,128035,476,6541,30
+summary,227034,367,6432,36
+recommended,134315,596,6661,30

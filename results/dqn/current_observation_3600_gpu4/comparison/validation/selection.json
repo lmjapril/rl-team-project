@@ -1,0 +1,78 @@
+{
+  "selection_split": "validation",
+  "evaluation_split": "validation",
+  "checkpoints": [
+    {
+      "variant": "summary",
+      "seed": 42,
+      "observation_size": 8,
+      "budget": 3600,
+      "selected_episode": 800,
+      "validation_mean_cost": 208413.3875,
+      "checkpoint_path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_42/episode_0800.pt",
+      "checkpoint_sha256": "5eaa2996971cf65dbd15d8fab196149fb63988b9f2adece5f126ee6ceb86191a",
+      "reused": true,
+      "K": 2115.7166666666667
+    },
+    {
+      "variant": "summary",
+      "seed": 43,
+      "observation_size": 8,
+      "budget": 3600,
+      "selected_episode": 1000,
+      "validation_mean_cost": 222750.45,
+      "checkpoint_path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_43/episode_1000.pt",
+      "checkpoint_sha256": "f8e9a2d570833c7307daf6eba9e41862a724c88cbaa80780bd625a7fc7fc9cf6",
+      "reused": true,
+      "K": 2115.7166666666667
+    },
+    {
+      "variant": "summary",
+      "seed": 44,
+      "observation_size": 8,
+      "budget": 3600,
+      "selected_episode": 800,
+      "validation_mean_cost": 218123.66666666666,
+      "checkpoint_path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_6000_gpu4/seed_44/episode_0800.pt",
+      "checkpoint_sha256": "697cc70942005cba34398ef0f504fb10feeb3bff93fc444f3d4060767a1886d9",
+      "reused": true,
+      "K": 2115.7166666666667
+    },
+    {
+      "variant": "recommended",
+      "seed": 42,
+      "observation_size": 28,
+      "budget": 3600,
+      "selected_episode": 3600,
+      "validation_mean_cost": 211872.575,
+      "checkpoint_path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4/recommended/seed_42/episode_3600.pt",
+      "checkpoint_sha256": "f18edebde7095dd4b6d574c42af83713afa375dd8af61e78406d7b7f649dc048",
+      "reused": false,
+      "K": 2115.7166666666667
+    },
+    {
+      "variant": "recommended",
+      "seed": 43,
+      "observation_size": 28,
+      "budget": 3600,
+      "selected_episode": 2000,
+      "validation_mean_cost": 214767.65833333333,
+      "checkpoint_path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4/recommended/seed_43/episode_2000.pt",
+      "checkpoint_sha256": "f9c1a6f139dd1398f3e5a1ee9e3a7121081a77f1b9dfcd76f422d758568ed596",
+      "reused": false,
+      "K": 2115.7166666666667
+    },
+    {
+      "variant": "recommended",
+      "seed": 44,
+      "observation_size": 28,
+      "budget": 3600,
+      "selected_episode": 3000,
+      "validation_mean_cost": 212609.24166666667,
+      "checkpoint_path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4/recommended/seed_44/episode_3000.pt",
+      "checkpoint_sha256": "d77cec5b3e17a3dad0996e9c3ff4fac20a9bb5d47b4fcecd36ca89f5f64091c9",
+      "reused": false,
+      "K": 2115.7166666666667
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "experiment_type": "training_ablation",
+  "config": {
+    "experiment": "learning_rate",
+    "mode": "current",
+    "observation": "recommended",
+    "episodes": 3600,
+    "variants": [
+      "baseline",
+      "low_lr"
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "baseline_algorithm": "dqn",
+    "target_algorithm": "dqn",
+    "baseline_learning_rate": 0.001,
+    "target_learning_rate": 0.0003,
+    "training_seed": 20261208,
+    "validation_seed": 20261207,
+    "validation_interval": 200,
+    "warmup_steps": 1000,
+    "log_interval": 100
+  },
+  "hardware": {
+    "physical_gpu_index": 4,
+    "gpu_uuid": "GPU-141faa53-5645-1444-c7da-fe71073087b0",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "device": "cuda:0",
+    "torch_version": "2.13.0+cu130",
+    "cuda_version": "13.0"
+  },
+  "hyperparameters": {
+    "hidden_size": 64,
+    "gamma": 1.0,
+    "learning_rate": 0.001,
+    "batch_size": 64,
+    "replay_capacity": 50000,
+    "warmup_steps": 1000,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "epsilon_decay_steps": 36000,
+    "target_update_steps": 1000
+  },
+  "dataset_digests": {
+    "raw": "43a47bee4ab6265598d9575e251da1a9407c9e2633c26a3f6105747206643cb2",
+    "validation": "1e95c09eec55cbf92fde8d34ee30c4969be0cd4f88f98b05555ef36593c34834",
+    "train": "773e5b27a314200fe254bfd97593834cdde56c3d9a9a9f240ebc4a8d511496bb"
+  },
+  "atcs": {
+    "k1": 8.0,
+    "k2": 0.5,
+    "mean_cost": 179849.8875
+  },
+  "K": 2115.7166666666667,
+  "runs": [
+    {
+      "variant": "baseline",
+      "seed": 42,
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4/recommended/seed_42",
+      "observation": "recommended",
+      "algorithm": "dqn",
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "budget": 3600,
+      "reused": true,
+      "checkpoint": "episode_3600.pt",
+      "checkpoint_sha256": "f18edebde7095dd4b6d574c42af83713afa375dd8af61e78406d7b7f649dc048",
+      "selected_episode": 3600,
+      "validation_mean_cost": 211872.575,
+      "K": 2115.7166666666667
+    },
+    {
+      "variant": "baseline",
+      "seed": 43,
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4/recommended/seed_43",
+      "observation": "recommended",
+      "algorithm": "dqn",
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "budget": 3600,
+      "reused": true,
+      "checkpoint": "episode_2000.pt",
+      "checkpoint_sha256": "f9c1a6f139dd1398f3e5a1ee9e3a7121081a77f1b9dfcd76f422d758568ed596",
+      "selected_episode": 2000,
+      "validation_mean_cost": 214767.65833333333,
+      "K": 2115.7166666666667
+    },
+    {
+      "variant": "baseline",
+      "seed": 44,
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_observation_3600_gpu4/recommended/seed_44",
+      "observation": "recommended",
+      "algorithm": "dqn",
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "budget": 3600,
+      "reused": true,
+      "checkpoint": "episode_3000.pt",
+      "checkpoint_sha256": "d77cec5b3e17a3dad0996e9c3ff4fac20a9bb5d47b4fcecd36ca89f5f64091c9",
+      "selected_episode": 3000,
+      "validation_mean_cost": 212609.24166666667,
+      "K": 2115.7166666666667
+    },
+    {
+      "variant": "low_lr",
+      "seed": 42,
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_low_lr_3600_gpu4/low_lr/seed_42",
+      "observation": "recommended",
+      "algorithm": "dqn",
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.0003,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "budget": 3600,
+      "reused": false
+    },
+    {
+      "variant": "low_lr",
+      "seed": 43,
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_low_lr_3600_gpu4/low_lr/seed_43",
+      "observation": "recommended",
+      "algorithm": "dqn",
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.0003,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "budget": 3600,
+      "reused": false
+    },
+    {
+      "variant": "low_lr",
+      "seed": 44,
+      "path": "/mnt/nvme2/jimin/Reinforce_Learning/rl-team-project/results/dqn/current_low_lr_3600_gpu4/low_lr/seed_44",
+      "observation": "recommended",
+      "algorithm": "dqn",
+      "hyperparameters": {
+        "hidden_size": 64,
+        "gamma": 1.0,
+        "learning_rate": 0.0003,
+        "batch_size": 64,
+        "replay_capacity": 50000,
+        "warmup_steps": 1000,
+        "epsilon_start": 1.0,
+        "epsilon_end": 0.05,
+        "epsilon_decay_steps": 36000,
+        "target_update_steps": 1000
+      },
+      "budget": 3600,
+      "reused": false
+    }
+  ],
+  "variant_labels": {
+    "baseline": "DQN\nlr=0.001",
+    "low_lr": "DQN\nlr=0.0003"
+  },
+  "selection_split": "validation",
+  "official_evaluation_during_training": false,
+  "parameter_counts": {
+    "baseline": 6341,
+    "low_lr": 6341
+  },
+  "observation_features": {
+    "recommended": [
+      "normalized_time",
+      "remaining_fraction",
+      "overdue_fraction",
+      "minimum_slack",
+      "median_slack",
+      "mean_setup",
+      "minimum_setup",
+      "mean_weight_rate_score",
+      "action_0_processing_time",
+      "action_0_weight",
+      "action_0_slack",
+      "action_0_setup",
+      "action_1_processing_time",
+      "action_1_weight",
+      "action_1_slack",
+      "action_1_setup",
+      "action_2_processing_time",
+      "action_2_weight",
+      "action_2_slack",
+      "action_2_setup",
+      "action_3_processing_time",
+      "action_3_weight",
+      "action_3_slack",
+      "action_3_setup",
+      "action_4_processing_time",
+      "action_4_weight",
+      "action_4_slack",
+      "action_4_setup"
+    ]
+  },
+  "note": "Independent ablation vs the original 28-feature DQN; no automatic execution of the other experiment."
+}
