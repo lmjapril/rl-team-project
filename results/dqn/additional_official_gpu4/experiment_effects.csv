@@ -1,0 +1,4 @@
+experiment,baseline,target,validation_reduction_pct,official_reduction_pct,official_cost_difference,wins,ties,losses
+observation,summary,recommended,1.5460068309107635,1.5930646703075568,-3459.6611111111124,73,0,47
+learning_rate,recommended,low_lr,1.657486043822448,1.5072232971447037,-3221.094444444432,56,0,64
+double_dqn,recommended,double_dqn,1.3557969679990634,1.195016155032158,-2553.875,76,0,44

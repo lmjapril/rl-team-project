@@ -1,0 +1,5 @@
+experiment,seed,budget,selected_episode,best_validation_cost
+GitHub CPU,42,1200,400,213239.9
+Current GPU,42,1200,800,208413.3875
+Current GPU,42,3600,800,208413.3875
+Current GPU,42,6000,800,208413.3875

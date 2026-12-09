@@ -1,0 +1,8 @@
+job_id,processing_time,weight,due_date,immediate_setup,slack_if_next,in_menu,optimal_first,forced_suffix_cost,first_decision_loss,optimal_suffix_after_forcing
+1,137,0,2926,20,-2424,False,False,20447,660,1 54 15 2 29 41 56
+2,118,1,433,8,-4886,False,False,19835,48,2 54 15 1 29 41 56
+15,138,1,636,1,-4696,True,False,19966,179,15 54 2 1 29 41 56
+29,123,0,181,2,-5137,True,False,20327,540,29 54 15 2 1 41 56
+41,135,0,589,47,-4786,False,False,20439,652,41 54 15 2 1 29 56
+54,147,2,510,20,-4850,True,True,19787,0,54 15 2 1 29 41 56
+56,88,0,461,11,-4831,False,False,20139,352,56 54 15 2 1 29 41

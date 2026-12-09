@@ -1,0 +1,38 @@
+{
+  "selection_split": "validation",
+  "evaluation_split": "validation",
+  "means": [
+    {
+      "variant": "baseline",
+      "observation_size": 28,
+      "algorithm": "dqn",
+      "learning_rate": 0.001,
+      "split": "validation",
+      "instance_count": 240,
+      "seed_count": 3,
+      "mean_cost": 213083.15833333333,
+      "seed_population_std": 1228.5016977181097
+    },
+    {
+      "variant": "low_lr",
+      "observation_size": 28,
+      "algorithm": "dqn",
+      "learning_rate": 0.0003,
+      "split": "validation",
+      "instance_count": 240,
+      "seed_count": 3,
+      "mean_cost": 209551.33472222224,
+      "seed_population_std": 3509.343890459939
+    }
+  ],
+  "baseline_costs": {
+    "static_current": 205900.99166666667,
+    "atcs": 179849.8875
+  },
+  "low_lr_minus_baseline": -3531.823611111089,
+  "target_minus_baseline": -3531.823611111089,
+  "baseline_variant": "baseline",
+  "target_variant": "low_lr",
+  "reduction_pct": 1.657486043822448,
+  "note": "Negative difference and positive reduction indicate improvement. Pair instances after averaging seeds."
+}

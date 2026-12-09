@@ -1,0 +1,140 @@
+{
+  "selection_split": "validation",
+  "evaluation_split": "raw",
+  "instance_count": 120,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "means": [
+    {
+      "variant": "summary",
+      "instance_count": 120,
+      "seed_count": 3,
+      "mean_cost": 217170.1611111111,
+      "seed_population_std": 6484.78760534254
+    },
+    {
+      "variant": "recommended",
+      "instance_count": 120,
+      "seed_count": 3,
+      "mean_cost": 213710.5,
+      "seed_population_std": 1543.2476182550893
+    },
+    {
+      "variant": "low_lr",
+      "instance_count": 120,
+      "seed_count": 3,
+      "mean_cost": 210489.40555555557,
+      "seed_population_std": 4303.087155931564
+    },
+    {
+      "variant": "double_dqn",
+      "instance_count": 120,
+      "seed_count": 3,
+      "mean_cost": 211156.625,
+      "seed_population_std": 2757.8115647580007
+    },
+    {
+      "variant": "static_current",
+      "instance_count": 120,
+      "seed_count": 0,
+      "mean_cost": 205098.76666666666,
+      "seed_population_std": null
+    },
+    {
+      "variant": "atcs",
+      "instance_count": 120,
+      "seed_count": 0,
+      "mean_cost": 178595.41666666666,
+      "seed_population_std": null
+    }
+  ],
+  "effects": [
+    {
+      "experiment": "observation",
+      "baseline": "summary",
+      "target": "recommended",
+      "validation_reduction_pct": 1.5460068309107635,
+      "official_reduction_pct": 1.5930646703075568,
+      "official_cost_difference": -3459.6611111111124,
+      "wins": 73,
+      "ties": 0,
+      "losses": 47
+    },
+    {
+      "experiment": "learning_rate",
+      "baseline": "recommended",
+      "target": "low_lr",
+      "validation_reduction_pct": 1.657486043822448,
+      "official_reduction_pct": 1.5072232971447037,
+      "official_cost_difference": -3221.094444444432,
+      "wins": 56,
+      "ties": 0,
+      "losses": 64
+    },
+    {
+      "experiment": "double_dqn",
+      "baseline": "recommended",
+      "target": "double_dqn",
+      "validation_reduction_pct": 1.3557969679990634,
+      "official_reduction_pct": 1.195016155032158,
+      "official_cost_difference": -2553.875,
+      "wins": 76,
+      "ties": 0,
+      "losses": 44
+    }
+  ],
+  "learning_budgets": [
+    {
+      "budget": 1200,
+      "selection": "endpoint",
+      "mean_cost": 247085.44444444444,
+      "seed_population_std": 8499.033763072652,
+      "seed_count": 3,
+      "validation_mean_cost": 246547.225
+    },
+    {
+      "budget": 1200,
+      "selection": "best",
+      "mean_cost": 217170.1611111111,
+      "seed_population_std": 6484.78760534254,
+      "seed_count": 3,
+      "validation_mean_cost": 216429.16805555555
+    },
+    {
+      "budget": 3600,
+      "selection": "endpoint",
+      "mean_cost": 246922.92500000002,
+      "seed_population_std": 9633.133018541612,
+      "seed_count": 3,
+      "validation_mean_cost": 244908.53194444446
+    },
+    {
+      "budget": 3600,
+      "selection": "best",
+      "mean_cost": 217170.1611111111,
+      "seed_population_std": 6484.78760534254,
+      "seed_count": 3,
+      "validation_mean_cost": 216429.16805555555
+    },
+    {
+      "budget": 6000,
+      "selection": "endpoint",
+      "mean_cost": 251923.1638888889,
+      "seed_population_std": 19462.64402466791,
+      "seed_count": 3,
+      "validation_mean_cost": 249068.70555555556
+    },
+    {
+      "budget": 6000,
+      "selection": "best",
+      "mean_cost": 217170.1611111111,
+      "seed_population_std": 6484.78760534254,
+      "seed_count": 3,
+      "validation_mean_cost": 216429.16805555555
+    }
+  ],
+  "note": "Lower cost is better. Positive reduction is improvement. Seed std is population std. Paired wins/losses compare costs after averaging the three training seeds."
+}

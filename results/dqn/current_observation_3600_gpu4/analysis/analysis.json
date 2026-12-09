@@ -1,0 +1,63 @@
+{
+  "split": "validation",
+  "instance_count": 240,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "budget": 3600,
+  "means": [
+    {
+      "variant": "summary",
+      "mean_cost": 216429.16805555555,
+      "seed_population_std": 5974.464240388402
+    },
+    {
+      "variant": "recommended",
+      "mean_cost": 213083.15833333333,
+      "seed_population_std": 1228.5016977181097
+    }
+  ],
+  "reduction_pct": 1.5460068309107635,
+  "std_reduction_pct": 79.43745835127395,
+  "paired_after_seed_average": {
+    "wins": 152,
+    "ties": 0,
+    "losses": 88,
+    "median_cost_difference": -4045.4999999999973
+  },
+  "baseline_costs": {
+    "static_current": 205900.99166666667,
+    "atcs": 179849.8875
+  },
+  "per_seed": [
+    {
+      "seed": 42,
+      "summary_mean_cost": 208413.3875,
+      "recommended_mean_cost": 211872.575,
+      "reduction_pct": -1.6597722159283073
+    },
+    {
+      "seed": 43,
+      "summary_mean_cost": 222750.45,
+      "recommended_mean_cost": 214767.65833333333,
+      "reduction_pct": 3.583737616093115
+    },
+    {
+      "seed": 44,
+      "summary_mean_cost": 218123.66666666666,
+      "recommended_mean_cost": 212609.24166666667,
+      "reduction_pct": 2.528118605500544
+    }
+  ],
+  "gap_vs_baselines_pct": {
+    "static_current": 3.4881651654664614,
+    "atcs": 18.478338405039764
+  },
+  "parameter_counts": {
+    "summary": 5061,
+    "recommended": 6341
+  },
+  "limitations": "Validation used for checkpoint selection; 3 seeds; input expansion also increases parameter count. Official data not evaluated here."
+}
