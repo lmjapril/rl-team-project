@@ -113,3 +113,37 @@ class SchedulingEnvTests(unittest.TestCase):
         for scale in (False, 0, -1, float("inf"), float("nan")):
             with self.assertRaises(ValueError):
                 SchedulingEnv("current", K=scale)
+
+    def test_recommended_blocks_describe_the_actual_action_candidates(self):
+        original = SchedulingEnv("current", K=1).reset(INSTANCE)
+        extended = SchedulingEnv("current", K=1, observation="recommended").reset(INSTANCE)
+        self.assertEqual(extended[:8], original)
+        self.assertEqual(len(extended), 28)
+        job0 = (6 / 7, 2 / 3, -1 / 7, 4 / 7)
+        job1 = (8 / 7, 1, -3 / 7, 2)
+        self.assertEqual(extended[8:], job1 + job1 + job0 + job1 + job1)
+
+    def test_recommended_schema_does_not_change_actions_rewards_or_dynamics(self):
+        for mode, _ in MODES:
+            for instance in self.instances[:2]:
+                original = SchedulingEnv(mode, K=7.5)
+                extended = SchedulingEnv(mode, K=7.5, observation="recommended")
+                self.assertEqual(extended.reset(instance)[:8], original.reset(instance))
+                actions = [index % 5 for index in range(instance.job_count)]
+                for action in actions:
+                    a, b = original.step(action), extended.step(action)
+                    self.assertEqual(a[0], b[0][:8])
+                    self.assertEqual(a[1:], b[1:])
+                    self.assertEqual(len(b[0]), 28)
+                    self.assertTrue(all(map(isfinite, b[0])))
+                self.assertEqual(original.sequence, extended.sequence)
+                self.assertEqual(b[0][1:], (0.0,) * 27)
+
+    def test_recommended_zero_denominators_are_finite(self):
+        instance = replace(INSTANCE, processing_times=(0, 0), weights=(0, 0))
+        env = SchedulingEnv("current", K=1, observation="recommended")
+        self.assertTrue(all(map(isfinite, env.reset(instance))))
+        for action in (0, 2):
+            self.assertTrue(all(map(isfinite, env.step(action)[0])))
+        with self.assertRaises(ValueError):
+            SchedulingEnv("current", K=1, observation="unknown")

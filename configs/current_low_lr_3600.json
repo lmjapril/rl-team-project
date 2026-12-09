@@ -1,0 +1,17 @@
+{
+  "experiment": "learning_rate",
+  "mode": "current",
+  "observation": "recommended",
+  "episodes": 3600,
+  "variants": ["baseline", "low_lr"],
+  "seeds": [42, 43, 44],
+  "baseline_algorithm": "dqn",
+  "target_algorithm": "dqn",
+  "baseline_learning_rate": 0.001,
+  "target_learning_rate": 0.0003,
+  "training_seed": 20261208,
+  "validation_seed": 20261207,
+  "validation_interval": 200,
+  "warmup_steps": 1000,
+  "log_interval": 100
+}
