@@ -1,0 +1,31 @@
+{
+  "selection_split": "validation",
+  "evaluation_split": "validation",
+  "means": [
+    {
+      "variant": "summary",
+      "observation_size": 8,
+      "split": "validation",
+      "instance_count": 240,
+      "seed_count": 3,
+      "mean_cost": 216429.16805555555,
+      "seed_population_std": 5974.464240388402
+    },
+    {
+      "variant": "recommended",
+      "observation_size": 28,
+      "split": "validation",
+      "instance_count": 240,
+      "seed_count": 3,
+      "mean_cost": 213083.15833333333,
+      "seed_population_std": 1228.5016977181097
+    }
+  ],
+  "baseline_costs": {
+    "static_current": 205900.99166666667,
+    "atcs": 179849.8875
+  },
+  "recommended_minus_summary": -3346.009722222225,
+  "reduction_pct": 1.5460068309107635,
+  "note": "Negative difference and positive reduction indicate improvement. Pair instances after averaging seeds."
+}

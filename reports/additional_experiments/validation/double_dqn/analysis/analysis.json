@@ -1,0 +1,70 @@
+{
+  "split": "validation",
+  "instance_count": 240,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "budget": 3600,
+  "baseline_variant": "baseline",
+  "target_variant": "double_dqn",
+  "experiment_type": "training_ablation",
+  "variant_labels": {
+    "baseline": "DQN\nlr=0.001",
+    "double_dqn": "Double DQN\nlr=0.001"
+  },
+  "means": [
+    {
+      "variant": "baseline",
+      "mean_cost": 213083.15833333333,
+      "seed_population_std": 1228.5016977181097
+    },
+    {
+      "variant": "double_dqn",
+      "mean_cost": 210194.18333333335,
+      "seed_population_std": 1920.2408593588925
+    }
+  ],
+  "reduction_pct": 1.3557969679990634,
+  "std_reduction_pct": -56.307546251312424,
+  "paired_after_seed_average": {
+    "wins": 147,
+    "ties": 0,
+    "losses": 93,
+    "median_cost_difference": -1408.5000000000218
+  },
+  "baseline_costs": {
+    "static_current": 205900.99166666667,
+    "atcs": 179849.8875
+  },
+  "per_seed": [
+    {
+      "seed": 42,
+      "baseline_mean_cost": 211872.575,
+      "double_dqn_mean_cost": 209174.09166666667,
+      "reduction_pct": 1.2736350296084036
+    },
+    {
+      "seed": 43,
+      "baseline_mean_cost": 214767.65833333333,
+      "double_dqn_mean_cost": 212883.80416666667,
+      "reduction_pct": 0.8771591501653351
+    },
+    {
+      "seed": 44,
+      "baseline_mean_cost": 212609.24166666667,
+      "double_dqn_mean_cost": 208524.65416666667,
+      "reduction_pct": 1.921171190857215
+    }
+  ],
+  "gap_vs_baselines_pct": {
+    "static_current": 2.0850757599151892,
+    "atcs": 16.87201268520857
+  },
+  "parameter_counts": {
+    "baseline": 6341,
+    "double_dqn": 6341
+  },
+  "limitations": "Validation used for checkpoint selection; few seeds; official data not evaluated here. One training setting changed; model architecture and observations are fixed."
+}

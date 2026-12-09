@@ -1,4 +1,4 @@
-"""CPU DQN for selecting WTSDS weight IDs."""
+"""CPU/CUDA DQN for selecting WTSDS weight IDs."""
 
 from dataclasses import dataclass
 from math import isfinite
@@ -8,6 +8,9 @@ import torch
 from torch import nn
 
 from .static_rules import WEIGHTS
+from .scheduling_env import observation_size
+
+ALGORITHMS = ("dqn", "double_dqn")
 
 
 @dataclass(frozen=True)
@@ -24,33 +27,84 @@ class DQNConfig:
     target_update_steps: int = 1_000
 
 
-def network(hidden_size):
-    return nn.Sequential(
-        nn.Linear(8, hidden_size, device="cpu"), nn.ReLU(),
+def resolve_device(device):
+    device = torch.device(device)
+    if device.type not in ("cpu", "cuda"):
+        raise ValueError("Use cpu or cuda:<index>")
+    if device.type == "cuda":
+        if not torch.cuda.is_available():
+            raise ValueError("CUDA is unavailable; check the PyTorch build and NVIDIA driver")
+        index = device.index if device.index is not None else torch.cuda.current_device()
+        if index >= torch.cuda.device_count():
+            raise ValueError(f"CUDA device {index} is not visible")
+        device = torch.device("cuda", index)
+    return device
+
+
+def network(hidden_size, device="cpu", *, observation="summary"):
+    # Initialize on CPU so the same seed gives the original initial weights.
+    model = nn.Sequential(
+        nn.Linear(observation_size(observation), hidden_size, device="cpu"), nn.ReLU(),
         nn.Linear(hidden_size, hidden_size, device="cpu"), nn.ReLU(),
         nn.Linear(hidden_size, len(WEIGHTS), device="cpu"),
-    )
+    ).to(device)
+    model.observation = observation
+    return model
+
+
+def checkpoint_observation(checkpoint):
+    """Legacy checkpoints without schema metadata are the original 8-feature model."""
+    observation = checkpoint.get("observation", "summary")
+    size = observation_size(observation)
+    if checkpoint.get("observation_size", size) != size:
+        raise ValueError("Checkpoint observation schema and size disagree")
+    return observation
+
+
+def checkpoint_algorithm(checkpoint):
+    algorithm = checkpoint.get("algorithm", "dqn")
+    if algorithm not in ALGORITHMS:
+        raise ValueError("Checkpoint algorithm must be dqn or double_dqn")
+    return algorithm
 
 
 @torch.inference_mode()
 def greedy_action(model, observation):
-    return int(model(torch.tensor(observation, dtype=torch.float32, device="cpu")).argmax())
+    if len(observation) != model[0].in_features:
+        raise ValueError(f"Model expects {model[0].in_features} observation values, got {len(observation)}")
+    device = next(model.parameters()).device
+    return int(model(torch.tensor(observation, dtype=torch.float32, device=device)).argmax())
 
 
 @torch.no_grad()
-def bellman_targets(target, rewards, next_states, done, gamma):
+def bellman_targets(target, rewards, next_states, done, gamma, *, online=None):
+    """Vanilla DQN by default; Double DQN uses online selection / target evaluation."""
     values = rewards.clone()
     continuing = ~done
-    values[continuing] += gamma * target(next_states[continuing]).amax(dim=1)
+    if continuing.any():
+        states = next_states[continuing]
+        next_values = target(states)
+        if online is None:
+            bootstrap = next_values.amax(dim=1)
+        else:
+            actions = online(states).argmax(dim=1, keepdim=True)
+            bootstrap = next_values.gather(1, actions).squeeze(1)
+        values[continuing] += gamma * bootstrap
     return values
 
 
 class Agent:
-    def __init__(self, config, seed):
+    def __init__(self, config, seed, device="cpu", *, observation="summary", algorithm="dqn"):
+        if algorithm not in ALGORITHMS:
+            raise ValueError("algorithm must be dqn or double_dqn")
+        if not isfinite(config.learning_rate) or config.learning_rate <= 0:
+            raise ValueError("learning_rate must be finite and positive")
         self.config = config
+        self.algorithm = algorithm
+        self.device = resolve_device(device)
         torch.random.default_generator.manual_seed(seed)
-        self.online = network(config.hidden_size)
-        self.target = network(config.hidden_size).eval()
+        self.online = network(config.hidden_size, self.device, observation=observation)
+        self.target = network(config.hidden_size, self.device, observation=observation).eval()
         self.target.load_state_dict(self.online.state_dict())
         self.optimizer = torch.optim.Adam(self.online.parameters(), lr=config.learning_rate)
         self.loss = nn.SmoothL1Loss()
@@ -85,13 +139,14 @@ class Agent:
         states, actions, rewards, next_states, terminals = zip(
             *self.sampling.sample(self.replay, config.batch_size)
         )
-        predicted = self.online(torch.tensor(states, dtype=torch.float32, device="cpu")).gather(
-            1, torch.tensor(actions, device="cpu").unsqueeze(1)
+        predicted = self.online(torch.tensor(states, dtype=torch.float32, device=self.device)).gather(
+            1, torch.tensor(actions, device=self.device).unsqueeze(1)
         ).squeeze(1)
         expected = bellman_targets(
-            self.target, torch.tensor(rewards, dtype=torch.float32, device="cpu"),
-            torch.tensor(next_states, dtype=torch.float32, device="cpu"),
-            torch.tensor(terminals, device="cpu"), config.gamma,
+            self.target, torch.tensor(rewards, dtype=torch.float32, device=self.device),
+            torch.tensor(next_states, dtype=torch.float32, device=self.device),
+            torch.tensor(terminals, device=self.device), config.gamma,
+            online=self.online if self.algorithm == "double_dqn" else None,
         )
         loss = self.loss(predicted, expected)
         loss_value = loss.item()
@@ -106,8 +161,14 @@ class Agent:
             self.target.load_state_dict(self.online.state_dict())
 
 
-def load_checkpoint(path):
+def load_checkpoint(path, device="cpu"):
+    device = resolve_device(device)
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
-    model = network(checkpoint["hyperparameters"]["hidden_size"])
+    algorithm = checkpoint_algorithm(checkpoint)
+    observation = checkpoint_observation(checkpoint)
+    if checkpoint["model"]["0.weight"].shape[1] != observation_size(observation):
+        raise ValueError("Checkpoint input weights disagree with its observation schema")
+    model = network(checkpoint["hyperparameters"]["hidden_size"], device, observation=observation)
+    model.algorithm = algorithm
     model.load_state_dict(checkpoint["model"])
     return model.eval(), checkpoint

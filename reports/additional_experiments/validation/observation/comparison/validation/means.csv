@@ -1,0 +1,3 @@
+variant,observation_size,split,instance_count,seed_count,mean_cost,seed_population_std
+summary,8,validation,240,3,216429.16805555555,5974.464240388402
+recommended,28,validation,240,3,213083.15833333333,1228.5016977181097

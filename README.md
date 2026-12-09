@@ -1,4 +1,48 @@
-# rl-team-project
+# Reinforce_Learning_jimin
+
+[lmjapril/rl-team-project](https://github.com/lmjapril/rl-team-project)를 기반으로 학습량,
+상태 정보 확장, 학습률 감소, Double DQN의 추가 실험을 진행한 프로젝트입니다.
+기반 저장소의 Git 이력과 기존 실험 설명을 유지합니다.
+
+## 추가 실험 최종 결과
+
+모든 체크포인트는 생성 검증 240개에서 선택한 뒤 고정하고, 공식 테스트 120개에서
+평가했습니다. 아래 비용은 학습 시드 42·43·44의 평균 총 가중 납기 지연이며 낮을수록 좋습니다.
+
+| 설정 | 공식 평균 비용 | 시드 간 모집단 표준편차 |
+| --- | ---: | ---: |
+| 8차원 DQN, lr=0.001 | 217,170.16 | 6,484.79 |
+| 28차원 DQN, lr=0.001 | 213,710.50 | 1,543.25 |
+| **28차원 DQN, lr=0.0003** | **210,489.41** | 4,303.09 |
+| 28차원 Double DQN, lr=0.001 | 211,156.63 | 2,757.81 |
+| Static Current | 205,098.77 | — |
+| ATCS | 178,595.42 | — |
+
+![추가 실험의 공식 테스트 성능 비교](reports/additional_experiments/official/figures/official_comparison.png)
+
+- 학습량: 8차원 DQN에서 1,200·3,600·6,000에피소드까지 검증으로 선택한 모델은 같았으며,
+  학습량 증가에 따른 공식 성능 개선은 나타나지 않았습니다.
+- 상태 확장: 8→28차원에서 공식 비용이 1.59% 감소했습니다.
+- 학습률 감소: 기존 28차원 DQN보다 1.51% 감소했습니다. 최초 8차원 DQN 대비 누적 감소는 3.08%입니다.
+- Double DQN: 기존 28차원 DQN보다 1.20% 감소했습니다. 학습률은 0.001로 유지한 독립 실험입니다.
+
+평균 비용이 가장 낮은 DQN도 Static Current보다 2.63%, ATCS보다 17.86% 높은 비용을
+기록했습니다. 시드는 3개이며 오차 막대는 신뢰구간이 아닌 시드 간 표준편차입니다.
+
+[추가 실험의 검증 표·그래프](reports/additional_experiments/validation/)와
+[공식 테스트 전체 집계](reports/additional_experiments/official/summary.json),
+[검증/공식 개선율 비교](reports/additional_experiments/official/experiment_effects.csv)를
+저장소에 포함했습니다. [파일 목록과 SHA-256](reports/additional_experiments/index.json)으로
+내보낸 결과를 확인할 수 있습니다. JSON의 서버 절대 경로는 저장소 상대 경로로 바꿨습니다.
+
+원본 데이터와 전체 학습 체크포인트는 로컬 `data/`, `results/`에 보관하며 Git 추적에서
+제외합니다. 완료된 로컬 결과를 새 경로에 다시 내보내려면 다음 명령을 사용합니다.
+
+```bash
+python scripts/export_additional_reports.py --output reports/additional_experiments_new
+```
+
+## 기반 실험과 실행 방법
 
 순서 의존 셋업 시간을 고려해 단일 장비에서 작업 순서를 정하는 강화학습 프로젝트입니다. WTSDS 인스턴스마다 작업 60개를 처리하며, 셋업을 포함한 완료 시각을 기준으로 총 가중 납기 지연 $\sum_j w_j \max(C_j-d_j,0)$을 최소화합니다.
 
@@ -76,7 +120,352 @@ Static Current와 DQN Current(시드 42)가 **각자 만든 처음 53개 작업*
 
 실행 기록은 로컬의 `results/final_wtsds/20261207_seeds42_43_44/`에 있습니다. 설정과 체크포인트 선택은 `settings.json`, ATCS 검증 평균은 `atcs_validation/grid.csv`, A의 전체 평균과 짝지은 비교는 `official/A_baselines/means.csv`와 `paired.csv`, B와 C는 각각 `official/B_decision_regret/summary.json`과 `official/C_tail_repair/summary.json`을 사용했습니다. `verification.json`은 공식 원본 120개와 12개 조건에서 A 상세 3,960행, B·C 상세 각 240행을 확인하고 집계를 재계산해 통과한 기록입니다.
 
-## 공식 평가 재현
+## Current 6,000에피소드 학습량 비교 — GPU 4
+
+`configs/current_6000.json`의 설정으로 Current를 시드 42·43·44에서 각각
+6,000에피소드 학습합니다. 시드는 GPU 한 장에서 순차 실행합니다. 모델, 보상,
+학습률, 배치 크기 등 기존 설정을 유지하며 epsilon 감소도 기존의 36,000스텝을
+유지합니다. 각 실행에서 1,200 / 3,600 / 6,000에피소드까지의 최저 검증 cost를
+비교합니다. 동률이면 더 이른 체크포인트를 선택합니다.
+이 비용은 각 예산까지의 누적 최솟값이므로 학습량이 늘어도 증가하지 않습니다.
+실제 일반화 성능의 개선 여부는 설정을 확정한 뒤 공식 평가에서 확인합니다.
+
+Linux에서 CUDA가 지원되는 PyTorch 환경을 사용하세요. 새 환경이 필요하면 다음과
+같이 준비할 수 있습니다. 기존 기록과 PyTorch 버전을 맞춘 `2.10.0` CUDA 12.8
+패키지를 사용합니다. ([공식 설치 명령](https://pytorch.org/get-started/previous-versions/#v2100))
+
+```bash
+cd /mnt/nvme2/jimin/Reinforce_Learning/rl-team-project
+python -m venv .venv-gpu
+source .venv-gpu/bin/activate
+python -m pip install -r requirements-gpu.txt
+```
+
+이미 CUDA PyTorch가 설치된 환경이라면 그 환경을 활성화해도 됩니다. 아래 명령은
+각각 독립적으로 실행할 수 있습니다. `--check-only`와 `--prepare-only`는 학습하지 않습니다.
+
+```bash
+# GPU 4 선택 및 작은 CUDA 행렬 연산 확인
+bash scripts/run_current_6000.sh --check-only
+
+# 공식 원본 다운로드, 검증 240개·학습 1,200개 생성 및 중복 확인
+bash scripts/run_current_6000.sh --prepare-only
+
+# 데이터가 없으면 준비한 뒤 본 실험 실행
+bash scripts/run_current_6000.sh
+```
+
+`--gpu 4`가 기본값이며, `nvidia-smi`의 GPU 번호를 UUID로 변환해
+`CUDA_VISIBLE_DEVICES`에 지정합니다. 따라서 프로그램 내부의 `cuda:0`은 물리 GPU 4를
+가리킵니다. CUDA 접근이 실패하면 중단합니다. 신경망과 배치 연산은 GPU에서,
+스케줄링 환경과 데이터 처리는 CPU에서 수행하므로 GPU 사용률은 낮을 수 있습니다.
+
+기본 출력은 `results/dqn/current_6000_gpu4/`입니다. 기존 출력 폴더가 있으면
+덮어쓰지 않고 중단하므로 재실험에는 새 `--output`을 지정하세요.
+
+```bash
+bash scripts/run_current_6000.sh --output results/dqn/current_6000_gpu4_run2
+```
+
+각 `seed_42/`, `seed_43/`, `seed_44/`에 에피소드별 `training.csv`,
+200에피소드 간격 체크포인트, 검증 상세 CSV, 최적 선택 `selected.json`을 저장합니다.
+`experiment.json`에는 설정, GPU, PyTorch 버전, 데이터 지문, 검증에서 선택한 ATCS
+파라미터를 기록합니다. GPU와 Windows CPU의 수치 연산은 달라질 수 있으므로 학습량의
+효과는 같은 GPU 실행 안의 세 예산으로 비교합니다.
+
+완료 시 `comparison/validation/`에 다음 파일을 생성합니다.
+
+| 파일 | 내용 |
+| --- | --- |
+| `budget_summary.csv` | 학습량별 평균 cost, 시드 간 표준편차, 1,200 대비 감소율, Static·ATCS 비용 |
+| `budget_details.csv` | 학습량·시드별 선택 에피소드와 검증 비용 |
+| `evaluation_details.csv` | 인스턴스별 비용과 작업 순서 |
+| `selection.json` | 검증으로 선택한 체크포인트 경로와 SHA-256 |
+
+검증 요약만 다시 만들거나, 검증에서 변경을 확정한 뒤 공식 120개를 평가하려면:
+
+```bash
+python scripts/evaluate_learning_budget.py --run results/dqn/current_6000_gpu4
+python scripts/evaluate_learning_budget.py --run results/dqn/current_6000_gpu4 --split raw
+```
+
+공식 평가는 기본적으로 CPU에서 추론하며 결과를 `comparison/raw/`에 저장합니다.
+체크포인트와 ATCS 파라미터 선택에는 항상 생성 검증 240개만 사용합니다.
+아래의 기존 `evaluate_final_wtsds.py` 절차는 원래의 CPU 1,200에피소드 실험 전용입니다.
+
+학습량별 비용과 GitHub 기존 CPU 기록을 그래프로 비교하려면 학습 완료 후 실행합니다.
+
+```bash
+python scripts/plot_learning_budget.py --run results/dqn/current_6000_gpu4
+```
+
+`comparison/validation/figures/`에 비교 그래프 `learning_budget_comparison`과 전체 검증
+곡선 `validation_learning_curve`를 PNG·SVG·PDF로 저장하고, 그래프의 원자료 CSV도
+함께 기록합니다. 왼쪽 패널은 시드 42·43·44의 평균과 시드 간 표준편차로 해당 시점
+모델 및 누적 최적 모델을 비교합니다. 오른쪽은 기록을 확인할 수 있는 시드 42의
+GitHub CPU 검증 비용만 같은 시드의 GPU 결과와 비교합니다. 공식 120개 결과는
+포함하지 않으며, CPU/GPU와 PyTorch 버전도 달라 학습량 증가만의 효과로 해석하지 않습니다.
+
+## 정성적 결과: 스케줄·행동·후반부 결정 분석
+
+완료된 한 시드의 체크포인트에서 학습 없이 실제 추론 결과를 내보냅니다.
+기본값은 시드 42, 생성 검증 240개, 1,200과 6,000에피소드까지의 최적 모델입니다.
+해당 시드만 완료되었다면 다른 시드의 학습 중에도 CPU에서 실행할 수 있습니다.
+
+```bash
+python -m pip install -r requirements-report.txt
+python scripts/export_qualitative.py --run results/dqn/current_6000_gpu4
+```
+
+`qualitative/validation_seed42_best/index.html` 보고서와 PNG·SVG 그림, 근거 CSV를 생성합니다.
+기본 경로는 위 실행 디렉터리 아래입니다. 이미 존재하는 출력은 덮어쓰지 않으며,
+재생성 시 `--output`으로 새 경로를 지정하세요.
+
+| 결과물 | 보여주는 내용 |
+| --- | --- |
+| `schedule.png`, `.svg` | ATCS·Static·DQN의 셋업/처리 구간, 지각 작업, 누적 지각 비용 |
+| `actions.png`, `.svg` | 실제 가중치 선택 ID와 해당 정책 경로에서 관측한 납기 긴급도 |
+| `suffix_decision.png`, `.svg` | 동일한 Static Current 후반부 상태에서 첫 작업 선택의 조건부 손실 |
+| `schedule.csv`, `metrics.csv` | 작업별 시작·완료·납기·셋업·지각 비용과 정책별 집계 |
+| `decisions.csv`, `action_usage.csv` | 8개 관측값, Q값, 선택 ID, ID별 추천 작업과 사용 빈도 |
+| `suffix_jobs.csv`, `suffix_choices.csv` | 첫 작업 강제 후 정확 비용 및 후보 제한/후보 내 선택 손실 |
+
+사례는 마지막 예산의 DQN 비용에서 ATCS 비용을 뺀 값을 정렬해 최소·하위 중앙값·최대에서
+각각 선택합니다. 동률은 인스턴스 ID로 결정합니다. `case_ranking.csv`에 전체 순위와 비용을
+기록하므로 유리한 사례만 선택하지 않습니다. 이 세 사례는 평균적인 성능을 추정하는 표본이
+아니며, 사례별 차이를 설명하는 용도입니다. `--reference static_current`로 비교 기준을
+바꾸거나 `--instance-ids 1 80 160`처럼 사례를 직접 지정할 수 있습니다.
+
+`manifest.json`에는 데이터 지문, 시드, 모델 선택 기준과 체크포인트 경로·SHA-256를 기록합니다.
+가중치 ID가 달라도 같은 작업을 추천할 수 있으므로 `decisions.csv`의 실제 추천 작업도
+확인하세요. Q값과 가중치 선택은 관측된 행동이며 모델의 내부 추론 원인을 증명하지 않습니다.
+
+여러 학습 예산이 같은 체크포인트를 선택하면 동일한 그림과 스케줄이 나오는 것이 정상이며
+보고서에 이를 명시합니다. 최적 모델 선택과 별도로, 각 시점 자체의 체크포인트를 비교하려면:
+
+```bash
+python scripts/export_qualitative.py --checkpoint-choice endpoint
+```
+
+기본 추론은 CPU입니다. 검증 사례의 재실행 결과를 원래 저장된 작업 순서와 비용에 대조하며,
+장치 차이로 달라지면 중단합니다. 원래의 GPU 4에서 추론하려면 `--gpu 4`를 사용하세요.
+공식 120개는 설정을 확정한 후 `--split raw`로 분석할 수 있으며, 모델 선택은 계속 생성
+검증 데이터만 사용합니다. 이 출력은 WTSDS 합성 벤치마크의 사례 분석이며 산업 현장 적용
+실험이 아닙니다. 정확 풀이의 최적성은 고정된 앞부분 이후 최대 7개 작업에만 적용됩니다.
+
+## Current 입력 정보 보강 실험 — 8개 vs 28개 상태
+
+`configs/current_observation_3600.json`으로 입력 정보의 효과를 비교합니다. Current,
+시드 42·43·44, 3,600에피소드, 검증 200에피소드 간격으로 고정합니다. 행동 5개,
+보상, 학습률 0.001, 은닉층 64/64 등 기존 설정을 유지합니다.
+
+- `summary`: 기존 요약 상태 8개.
+- `recommended`: 기존 8개에 가중치 ID 0~4가 각각 추천한 작업의 4개 특징을 추가한 상태 28개.
+
+각 추천 작업의 특징은 아래 순서로 붙습니다. 같은 작업을 여러 ID가 추천하면 그
+특징 블록도 반복합니다. 작업 ID 자체나 최적해, 실제 미래 완료 시각은 입력하지 않습니다.
+
+| 추가 특징 | 정규화 분모 |
+| --- | --- |
+| 처리 시간 | 에피소드 초기 전체 작업의 평균 처리 시간 |
+| 중요도 | 에피소드 초기 전체 작업의 최대 중요도 |
+| 현재 선택 시 납기 여유 | 에피소드 초기 전체 작업의 총 처리 시간 |
+| 직전 작업에서의 즉시 셋업 시간 | 에피소드 초기 전체 작업의 평균 처리 시간 |
+
+분모가 0이면 1을 사용합니다. 기존 8개 관측은 그대로 유지하며 종료 상태는 첫
+시각 특징을 제외한 값이 모두 0입니다. 입력층이 커지므로 총 파라미터 수는
+5,061개에서 6,341개로 늘어나며, 이 차이는 `experiment.json`에 기록합니다.
+
+기본 비교군은 `results/dqn/current_6000_gpu4/`에서 **3,600에피소드 이내의 검증
+최적 모델**을 선택해 재사용합니다. 원본의 데이터 지문, GPU UUID, PyTorch 버전,
+하이퍼파라미터, 검증 기준과 체크포인트 해시를 확인합니다. 이후 6,000에피소드까지의
+결과로 비교군을 선택하지 않습니다. 원본 결과 폴더는 재집계·추론에 필요하므로 보관하세요.
+
+```bash
+cd /mnt/nvme2/jimin/Reinforce_Learning/rl-team-project
+
+# 데이터와 기존 비교군 검증, 예정 실행 목록만 출력. 학습하지 않음.
+PYTHON_BIN=/usr/anaconda3/bin/python bash scripts/run_observation_experiment.sh --plan-only
+
+# 본 실험: 기존 8개 상태 비교군 재사용, 28개 상태만 시드별 3회 새로 학습
+PYTHON_BIN=/usr/anaconda3/bin/python bash scripts/run_observation_experiment.sh
+```
+
+GPU 4를 기본으로 사용하며 시드는 순차 실행합니다. `--check-only`로 GPU 연산만,
+`--prepare-only`로 데이터 준비만 할 수 있습니다. 비교군의 장비나 PyTorch 환경이
+현재와 다르거나 원본 결과가 없다면 `--fresh-baseline`으로 8개·28개 상태를 모두
+새로 학습하세요. 이 옵션은 총 6회의 학습을 실행합니다.
+
+```bash
+PYTHON_BIN=/usr/anaconda3/bin/python bash scripts/run_observation_experiment.sh \
+  --fresh-baseline --output results/dqn/current_observation_3600_gpu4_fresh
+```
+
+기본 출력은 `results/dqn/current_observation_3600_gpu4/`입니다. 기존 출력이 있으면
+덮어쓰지 않으므로 재실험 시 새 `--output`을 지정합니다. 새 모델은
+`recommended/seed_42/` 등의 하위 폴더에 저장됩니다. 학습 완료 시 검증 집계를 생성합니다.
+
+| `comparison/validation/` 파일 | 내용 |
+| --- | --- |
+| `summary.json` | 두 입력 방식의 평균 비용, 감소율, Static·ATCS 기준선 |
+| `means.csv`, `per_seed.csv` | 방식별·시드별 평균 비용, 시드 간 편차와 승·무·패 |
+| `paired_instances.csv` | 같은 시드·같은 인스턴스의 비용 차이 |
+| `paired_averaged.csv` | 시드를 먼저 평균한 인스턴스별 비용 차이 |
+| `evaluation_details.csv` | 각 인스턴스의 전체 작업 순서와 평가 지표 |
+| `selection.json` | 생성 검증에서 선택한 모델과 체크포인트 해시 |
+
+`recommended_minus_summary`가 음수, `reduction_pct`가 양수이면 비용이 감소한
+것입니다. 기존 동일 조건 비교군 평균은 216,429.17입니다. 공식 원본의 수치와
+검증 수치를 섞어 비교하지 않습니다. 기존 8개 입력 체크포인트도 계속 읽을 수 있습니다.
+
+```bash
+# 검증 집계 재생성
+python scripts/evaluate_observation.py --run results/dqn/current_observation_3600_gpu4
+
+# 완료된 한 시드의 정성적 보고서: DQN 28개 상태 − DQN 8개 상태로 사례 선정
+python scripts/export_qualitative.py --run results/dqn/current_observation_3600_gpu4 \
+  --seed 42 --reference summary
+
+# 설정 확정 후 공식 120개 최종 평가 (학습 없이 CPU 추론)
+python scripts/evaluate_observation.py --run results/dqn/current_observation_3600_gpu4 --split raw
+```
+
+검증 결과를 확인하고 시드별 비교·학습 곡선·조건별 효과 그래프를 생성하려면:
+
+```bash
+python scripts/analyze_observation.py --run results/dqn/current_observation_3600_gpu4
+```
+
+`analysis/`에 PNG·SVG·PDF 그림과 `analysis.json`, 조건별 비용 비교 CSV를 저장합니다.
+분석은 검증 기록과 저장된 작업 순서를 재확인하며 새 학습이나 공식 평가를 실행하지 않습니다.
+
+## 28개 상태에서 학습률과 Double DQN을 각각 비교
+
+두 실험은 서로 독립적이며 한 번에 한 설정만 바꿉니다. 둘 다 Current, 상태 28개,
+행동 5개, GPU 4, 시드 42·43·44, 각 3,600에피소드와 검증 간격 200을 유지합니다.
+
+| 실험 | 알고리즘 | 학습률 | 비교군 |
+| --- | --- | ---: | --- |
+| 기존 결과 재사용 | DQN | 0.001 | 기존 28개 상태, 평균 검증 비용 213,083.16 |
+| **1순위: 학습률 감소** | DQN | **0.0003** | 기존 DQN 0.001 |
+| **2순위: Double DQN** | **Double DQN** | 0.001 | 기존 DQN 0.001 |
+
+1순위부터 실행하세요. 이 명령은 학습률 실험만 실행하며 Double DQN은 시작하지 않습니다.
+
+```bash
+cd /mnt/nvme2/jimin/Reinforce_Learning/rl-team-project
+PYTHON_BIN=/usr/anaconda3/bin/python bash scripts/run_learning_rate_experiment.sh
+```
+
+2순위는 나중에 별도 명령으로 실행합니다. 학습률은 0.001을 유지하므로 학습률 감소의
+효과와 섞이지 않습니다. 1순위에서 얻은 모델을 초기값으로 사용하지 않고 새로 학습합니다.
+
+```bash
+PYTHON_BIN=/usr/anaconda3/bin/python bash scripts/run_double_dqn_experiment.sh
+```
+
+설정은 각각 `configs/current_low_lr_3600.json`, `configs/current_double_dqn_3600.json`입니다.
+기존 `current_observation_3600_gpu4/recommended/`의 세 시드 결과를 비교군으로 고정하고
+선택된 체크포인트 해시, 입력 차원, 알고리즘, 학습률, 데이터 지문과 실행 환경을 확인합니다.
+기존 기록에서 알고리즘 필드가 없는 체크포인트는 원래의 DQN으로 해석합니다.
+
+각 명령에 `--plan-only`를 붙이면 데이터와 비교군을 검증하고 실행 계획만 출력합니다.
+`--check-only`는 GPU 연산만 확인합니다. 기본 실행은 각 실험당 **새 학습 3회**이며
+시드는 GPU 한 장에서 순차 실행합니다. 기존 결과는 보관하세요. 장비나 PyTorch 환경을
+변경한 경우 `--fresh-baseline`으로 비교군까지 새로 학습할 수 있으며 이때는 각 실험당 6회입니다.
+
+| 실험 | 기본 출력 폴더 (`results/dqn/` 아래) |
+| --- | --- |
+| 학습률 감소 | `current_low_lr_3600_gpu4/` |
+| Double DQN | `current_double_dqn_3600_gpu4/` |
+
+이미 있는 출력은 덮어쓰지 않으므로 재실험에는 `--output`으로 새 경로를 지정하세요.
+새 모델은 각각 `low_lr/seed_42/` 또는 `double_dqn/seed_42/` 형태로 저장합니다.
+완료 후 다음 결과가 생성됩니다.
+
+- `comparison/validation/summary.json`: 기존 대비 평균 비용 감소율과 Static·ATCS 기준선.
+- `means.csv`, `per_seed.csv`, `paired_averaged.csv`: 방식별·시드별·인스턴스별 비교.
+- `analysis/training_comparison.*`, `training_learning_curves.*`, `training_condition_effects.*`:
+  비용 비교, 학습 곡선, 조건별 효과의 PNG·SVG·PDF (Matplotlib 설치 시 자동 생성).
+
+Double DQN은 다음 상태의 행동을 온라인 네트워크의 argmax로 선택하고, 해당 행동의
+가치를 타깃 네트워크에서 읽습니다. 기존 DQN은 타깃 네트워크의 최댓값을 사용합니다.
+종료 전이는 두 방법 모두 부트스트랩하지 않습니다. 보상, 할인율, 탐색, 리플레이,
+타깃 갱신 주기, 네트워크 크기는 유지합니다.
+
+학습이 끝난 뒤 수동 재집계·그림 생성·정성적 보고서도 실행할 수 있습니다.
+
+```bash
+python scripts/evaluate_observation.py --run results/dqn/current_low_lr_3600_gpu4
+python scripts/analyze_observation.py --run results/dqn/current_low_lr_3600_gpu4
+python scripts/export_qualitative.py --run results/dqn/current_low_lr_3600_gpu4 \
+  --seed 42 --reference baseline
+```
+
+Double DQN 결과에는 위 `--run` 경로를 `results/dqn/current_double_dqn_3600_gpu4`로
+바꾸면 됩니다. 공식 120개 평가는 자동 실행하지 않으며, 설정을 확정한 뒤 평가 명령에
+`--split raw`를 붙여 실행합니다.
+
+## 추가 네 실험을 공식 테스트 120개에서 일괄 평가
+
+완료된 GPU 4 실험들의 검증 선택을 고정하고, 아래 명령 하나로 공식 테스트를 평가합니다.
+기존 학습 결과가 있는 환경에서 실행하세요.
+
+```bash
+cd /mnt/nvme2/jimin/Reinforce_Learning/rl-team-project
+PYTHON_BIN=/usr/anaconda3/bin/python bash scripts/run_additional_official.sh
+```
+
+기본 추론 장치는 **물리 GPU 4**입니다. 다음을 모두 포함하며 새 학습은 수행하지 않습니다.
+
+- 8차원 DQN, 28차원 DQN, 28차원 DQN `lr=0.0003`, 28차원 Double DQN `lr=0.001`의
+  시드 42·43·44: 각 3,600에피소드 이내에서 검증으로 선택한 모델 12개.
+- 1번 실험의 8차원 DQN: 1,200·3,600·6,000에피소드 **정확한 시점 모델**과
+  각 학습량 이내에서 **검증으로 선택한 최적 모델**. 중복 체크포인트는 한 번만 평가합니다.
+- Static Current와 ATCS: 같은 공식 120개에서 평가. ATCS의 `k1=8`, `k2=0.5`는
+  기존 검증 선택을 그대로 사용합니다.
+
+현재 저장된 결과에서는 **고유 체크포인트 21개**를 평가합니다. 데이터 중복·지문,
+검증 작업 순서와 비용, 이전에 보고한 선택 기록, 모델의 상태 차원·알고리즘·학습률을
+확인한 뒤 `manifest.json`을 저장하고 공식 추론을 시작합니다. 공식 비용으로 모델을
+다시 선택하지 않습니다.
+
+공식 추론 없이 준비 상태만 확인하려면 다음을 실행합니다. 결과 파일은 생성하지 않습니다.
+
+```bash
+PYTHON_BIN=/usr/anaconda3/bin/python bash scripts/run_additional_official.sh --plan-only
+```
+
+결과는 기본적으로 `results/dqn/additional_official_gpu4/`에 저장합니다.
+
+| 파일 | 내용 |
+| --- | --- |
+| `manifest.json` | 평가 전에 고정한 데이터 지문, 체크포인트 해시, 선택 에피소드, 실행 장치 |
+| `summary.json`, `means.csv` | 네 모델 설정과 Static Current·ATCS의 공식 평균 비용, 시드 간 표준편차 |
+| `per_seed.csv` | 네 모델 설정의 시드별 공식 비용과 선택 에피소드 |
+| `experiment_effects.csv` | 상태 확장·학습률 감소·Double DQN의 검증/공식 개선율, 공식 승·무·패 |
+| `learning_budget.csv` | 1,200·3,600·6,000에피소드의 정확한 시점/검증 최적 모델 성능 |
+| `paired_instances.csv`, `condition_effects.csv` | 문제별 짝지은 비교와 τ·R·η별 개선율 |
+| `evaluation_details.csv`, `models/*.csv` | 모든 공식 작업 순서와 비용·셋업·완료 시간·지연 작업 수 |
+| `figures/official_comparison.*` | 네 모델과 두 기준선 비교 (PNG·SVG·PDF) |
+| `figures/official_learning_budget.*` | 1번 실험의 공식 테스트 성능 변화 |
+| `figures/validation_vs_official_effects.*` | 검증에서 보인 개선이 공식 테스트에서도 나타나는지 비교 |
+
+표준편차는 세 학습 시드의 평균 비용 간 모집단 표준편차이며 신뢰구간이 아닙니다.
+결정적 기준선에는 시드 표준편차를 표시하지 않습니다. 문제별 승·패는 세 시드의 비용을
+먼저 평균한 뒤 비교합니다. 검증 비용과 공식 비용은 서로 다른 데이터이므로 각각의
+동일 데이터 내 비교군에 대한 개선율을 보고합니다.
+
+이미 있는 출력 폴더는 덮어쓰지 않습니다. 다시 실행하려면 `--output`으로 새 경로를
+지정하세요. `--cpu`는 CPU 추론을 사용하고, `--gpu N`은 평가 GPU를 바꿉니다.
+이 옵션들은 기존 GPU 4 학습 모델을 그대로 사용합니다. CSV/JSON은 Matplotlib 없이도
+생성되며 그림만 나중에 만들 수 있습니다.
+
+```bash
+python scripts/plot_additional_official.py --run results/dqn/additional_official_gpu4
+```
+
+## 기존 CPU 공식 평가 재현
 
 평가 및 데이터 준비 스크립트는 저장소에 있습니다. 공식 원본, 생성 데이터, 체크포인트 및 평가 출력은 Git에서 제외되므로 새 clone에서 아래 순서로 준비합니다. 기존 결과를 재현할 때는 같은 CPU 환경을 사용하세요. 기록된 학습 환경은 Windows와 PyTorch `2.10.0+cpu`이며, 학습 및 평가에서 PyTorch CPU 스레드 1개를 사용했습니다.
 

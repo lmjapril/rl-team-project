@@ -1,0 +1,25 @@
+{
+  "run": "results/dqn/current_6000_gpu4",
+  "split": "validation",
+  "instance_count": 240,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "github_reference": {
+    "seed": 42,
+    "mean_cost": 213239.9,
+    "source": "scripts/evaluate_final_wtsds.py: REFERENCES['current']",
+    "scope": "Recorded CPU validation reference, not a new replay; historical three-seed validation mean unavailable."
+  },
+  "error_bars": "Population standard deviation across per-seed validation means.",
+  "hardware": {
+    "physical_gpu_index": 4,
+    "gpu_uuid": "GPU-141faa53-5645-1444-c7da-fe71073087b0",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "device": "cuda:0",
+    "torch_version": "2.13.0+cu130",
+    "cuda_version": "13.0"
+  }
+}

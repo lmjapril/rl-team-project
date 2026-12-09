@@ -1,0 +1,93 @@
+{
+  "selection_split": "validation",
+  "evaluation_split": "validation",
+  "atcs": {
+    "k1": 8.0,
+    "k2": 0.5,
+    "mean_cost": 179849.8875
+  },
+  "seed_aggregation": "Mean of per-seed mean costs; std is population std across seed means.",
+  "checkpoints": [
+    {
+      "budget": 1200,
+      "seed": 42,
+      "selected_episode": 800,
+      "validation_mean_cost": 208413.3875,
+      "evaluation_mean_cost": 208413.3875,
+      "checkpoint": "seed_42/episode_0800.pt",
+      "sha256": "5eaa2996971cf65dbd15d8fab196149fb63988b9f2adece5f126ee6ceb86191a"
+    },
+    {
+      "budget": 3600,
+      "seed": 42,
+      "selected_episode": 800,
+      "validation_mean_cost": 208413.3875,
+      "evaluation_mean_cost": 208413.3875,
+      "checkpoint": "seed_42/episode_0800.pt",
+      "sha256": "5eaa2996971cf65dbd15d8fab196149fb63988b9f2adece5f126ee6ceb86191a"
+    },
+    {
+      "budget": 6000,
+      "seed": 42,
+      "selected_episode": 800,
+      "validation_mean_cost": 208413.3875,
+      "evaluation_mean_cost": 208413.3875,
+      "checkpoint": "seed_42/episode_0800.pt",
+      "sha256": "5eaa2996971cf65dbd15d8fab196149fb63988b9f2adece5f126ee6ceb86191a"
+    },
+    {
+      "budget": 1200,
+      "seed": 43,
+      "selected_episode": 1000,
+      "validation_mean_cost": 222750.45,
+      "evaluation_mean_cost": 222750.45,
+      "checkpoint": "seed_43/episode_1000.pt",
+      "sha256": "f8e9a2d570833c7307daf6eba9e41862a724c88cbaa80780bd625a7fc7fc9cf6"
+    },
+    {
+      "budget": 3600,
+      "seed": 43,
+      "selected_episode": 1000,
+      "validation_mean_cost": 222750.45,
+      "evaluation_mean_cost": 222750.45,
+      "checkpoint": "seed_43/episode_1000.pt",
+      "sha256": "f8e9a2d570833c7307daf6eba9e41862a724c88cbaa80780bd625a7fc7fc9cf6"
+    },
+    {
+      "budget": 6000,
+      "seed": 43,
+      "selected_episode": 1000,
+      "validation_mean_cost": 222750.45,
+      "evaluation_mean_cost": 222750.45,
+      "checkpoint": "seed_43/episode_1000.pt",
+      "sha256": "f8e9a2d570833c7307daf6eba9e41862a724c88cbaa80780bd625a7fc7fc9cf6"
+    },
+    {
+      "budget": 1200,
+      "seed": 44,
+      "selected_episode": 800,
+      "validation_mean_cost": 218123.66666666666,
+      "evaluation_mean_cost": 218123.66666666666,
+      "checkpoint": "seed_44/episode_0800.pt",
+      "sha256": "697cc70942005cba34398ef0f504fb10feeb3bff93fc444f3d4060767a1886d9"
+    },
+    {
+      "budget": 3600,
+      "seed": 44,
+      "selected_episode": 800,
+      "validation_mean_cost": 218123.66666666666,
+      "evaluation_mean_cost": 218123.66666666666,
+      "checkpoint": "seed_44/episode_0800.pt",
+      "sha256": "697cc70942005cba34398ef0f504fb10feeb3bff93fc444f3d4060767a1886d9"
+    },
+    {
+      "budget": 6000,
+      "seed": 44,
+      "selected_episode": 800,
+      "validation_mean_cost": 218123.66666666666,
+      "evaluation_mean_cost": 218123.66666666666,
+      "checkpoint": "seed_44/episode_0800.pt",
+      "sha256": "697cc70942005cba34398ef0f504fb10feeb3bff93fc444f3d4060767a1886d9"
+    }
+  ]
+}
